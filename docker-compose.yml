@@ -1,0 +1,30 @@
+# version: '3.8'
+
+
+services:
+  web:
+    build: .
+    command: gunicorn --bind 0.0.0.0:8000 wsgi:app --workers 3 --worker-class sync
+    ports:
+      - "8000:8000"
+    # Load most configuration from the project's .env file (do NOT commit it)
+    env_file:
+      - .env
+    environment:
+      # Override only the MySQL host to point to the Docker host (Windows)
+      - MYSQL_HOST=host.docker.internal
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - .:/app:cached
+    restart: unless-stopped
+
+  # db service removed: using host MySQL (host.docker.internal). If you want a
+  # containerized DB instead, add it back and ensure host port 3306 is free or
+  # map to a different host port (e.g. "3307:3306").
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    command: tunnel --url http://web:8000
+    depends_on:
+      - web

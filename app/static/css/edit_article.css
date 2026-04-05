@@ -1,0 +1,2193 @@
+/* EDIT ARTICLE PAGE STYLES - MODERN DESIGN SYSTEM */
+
+/* Page Wrapper - Prevent header overlap */
+.edit-article-page {
+    padding-top: 0;
+    margin-top: 0;
+    position: relative;
+    z-index: 1;
+}
+
+/* Main Container & Layout */
+.edit-article-page .container {
+    background: transparent;
+    min-height: auto;
+    padding: 2rem 1rem;
+    margin-top: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.edit-article-page .card {
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid rgba(30, 64, 175, 0.1);
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(30, 64, 175, 0.08), 
+                0 8px 16px rgba(30, 64, 175, 0.04);
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 1;
+}
+
+.edit-article-page .card-header {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
+    color: white;
+    padding: 1.5rem 2rem;
+    border-bottom: none;
+    position: relative;
+}
+
+.edit-article-page .card-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+    pointer-events: none;
+}
+
+.edit-article-page .card-header h3 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    background: linear-gradient(45deg, #ffffff, #e0f2fe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.edit-article-page .card-body {
+    padding: 2rem;
+    background: linear-gradient(145deg, #ffffff 0%, #fafbfc 100%);
+    overflow: visible;
+}
+
+/* PERMISSIONS FORM - MODERN STYLING */
+.permissions-form-container {
+    background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 1px solid rgba(30, 64, 175, 0.15);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    box-shadow: 0 8px 16px rgba(30, 64, 175, 0.06);
+}
+
+.permissions-form-container .permission-group {
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid rgba(30, 64, 175, 0.1);
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    padding: 0;
+    box-shadow: 0 8px 16px rgba(30, 64, 175, 0.08);
+    overflow: hidden;
+}
+
+.permissions-form-container .permission-group-header {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 12px 12px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+}
+
+.permissions-form-container .permission-group-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+    pointer-events: none;
+}
+
+.permissions-form-container .permission-group-header h6 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    z-index: 1;
+    position: relative;
+}
+
+.permissions-form-container .permission-controls {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    z-index: 1;
+    position: relative;
+}
+
+.permissions-form-container .search-box {
+    width: 250px;
+    height: 2.5rem;
+    font-size: 0.875rem;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border-radius: 8px;
+    padding: 0 1rem;
+    backdrop-filter: blur(5px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.permissions-form-container .search-box:focus {
+    background: rgba(255,255,255,0.25);
+    border-color: rgba(255,255,255,0.5);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.2);
+}
+
+.permissions-form-container .search-box::placeholder {
+    color: rgba(255,255,255,0.8);
+}
+
+.permissions-form-container .permission-table {
+    padding: 0;
+    background: white;
+    overflow: visible;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 8px;
+    border: 1px solid rgba(30, 64, 175, 0.1);
+    box-shadow: 0 2px 4px rgba(30, 64, 175, 0.06);
+    position: relative;
+}
+
+/* Wrapper cho table để scroll riêng */
+.permissions-form-container .permission-table > div:first-child {
+    overflow-x: auto;
+    overflow-y: visible;
+    max-width: 100%;
+    position: relative;
+    background: 
+        linear-gradient(to right, white 30%, rgba(255,255,255,0)),
+        linear-gradient(to right, rgba(255,255,255,0), white 70%) 100% 0,
+        radial-gradient(farthest-side at 0% 50%, rgba(30,64,175,0.15), rgba(0,0,0,0)),
+        radial-gradient(farthest-side at 100% 50%, rgba(30,64,175,0.15), rgba(0,0,0,0)) 100% 0;
+    background-repeat: no-repeat;
+    background-color: white;
+    background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+    background-attachment: local, local, scroll, scroll;
+}
+
+.permissions-form-container .permission-table > div:first-child::-webkit-scrollbar {
+    height: 8px;
+}
+
+.permissions-form-container .permission-table > div:first-child::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 4px;
+    margin: 0 4px;
+}
+
+.permissions-form-container .permission-table > div:first-child::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+.permissions-form-container .permission-table > div:first-child::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+.permissions-form-container table {
+    width: 100%;
+    min-width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    background: white;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+    box-shadow: none;
+}
+
+.permissions-form-container thead {
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+}
+
+.permissions-form-container th {
+    padding: 1rem 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    border-bottom: 2px solid rgba(30, 64, 175, 0.1);
+    text-align: left;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.permissions-form-container td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(30, 64, 175, 0.05);
+    vertical-align: middle;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.permissions-form-container tr:hover {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    transform: translateY(-1px);
+}
+
+.permissions-form-container .permission-checkbox {
+    transform: scale(1.1);
+    margin: 0;
+    cursor: pointer;
+    accent-color: #1e40af;
+    min-width: 20px;
+    min-height: 20px;
+}
+
+.permissions-form-container .pagination-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0;
+    padding: 1rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border-radius: 0 0 8px 8px;
+    border: none;
+    border-top: 1px solid rgba(30, 64, 175, 0.1);
+    position: relative;
+    overflow: visible;
+}
+
+.permissions-form-container .page-info {
+    margin: 0 1rem;
+    font-weight: 600;
+    color: #475569;
+    font-size: 0.875rem;
+}
+
+/* Button Styling - Modern Design */
+.permissions-form-container .btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 2px solid;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.permissions-form-container .btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+}
+
+.permissions-form-container .btn:hover::before {
+    transform: translateX(0);
+}
+
+.permissions-form-container .btn-sm {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+}
+
+.permissions-form-container .btn-outline-primary {
+    color: #1e40af;
+    border-color: #1e40af;
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.permissions-form-container .btn-outline-primary:hover {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(30, 64, 175, 0.3);
+}
+
+.permissions-form-container .btn-outline-secondary {
+    color: #64748b;
+    border-color: #64748b;
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.permissions-form-container .btn-outline-secondary:hover {
+    background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(100, 116, 139, 0.3);
+}
+
+/* Department/Branch/Role badges - Modern gradient design */
+.permissions-form-container .department-badge,
+.permissions-form-container .branch-badge,
+.permissions-form-container .role-badge {
+    display: inline-block;
+    padding: 0.45rem 0.85rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    border: 1px solid;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.permissions-form-container .department-badge {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    color: #1e40af;
+    border-color: #3b82f6;
+}
+
+.permissions-form-container .branch-badge {
+    background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+    color: #7c3aed;
+    border-color: #8b5cf6;
+}
+
+.permissions-form-container .role-badge {
+    background: linear-gradient(135deg, #fed7aa 0%, #fdba74 100%);
+    color: #ea580c;
+    border-color: #f97316;
+}
+
+/* LAYOUT AND UI COMPONENTS - Modern Design */
+.info-panel {
+    background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid rgba(30, 64, 175, 0.15);
+    box-shadow: 0 8px 16px rgba(30, 64, 175, 0.08);
+    backdrop-filter: blur(10px);
+}
+
+.info-panel h5 {
+    color: #1e293b;
+    margin-bottom: 1rem;
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.info-panel p {
+    color: #475569;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.info-panel strong {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.files-section {
+    border: 1px solid rgba(30, 64, 175, 0.15);
+    border-radius: 12px;
+    padding: 1.5rem;
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow: 0 8px 16px rgba(30, 64, 175, 0.08);
+    overflow: visible;
+}
+
+.files-section h5 {
+    color: #1e293b;
+    margin-bottom: 1rem;
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+/* Files Table Container with Overflow */
+.files-table-container {
+    position: relative;
+    overflow-x: auto;
+    overflow-y: visible;
+    border: 1px solid rgba(30, 64, 175, 0.1);
+    border-radius: 8px;
+    background: white;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+}
+
+/* Custom scrollbar for horizontal scroll */
+.files-table-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.files-table-container::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 4px;
+}
+
+.files-table-container::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+    transition: background 0.3s;
+}
+
+.files-table-container::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Ensure table doesn't break on small screens */
+.files-table-container .table {
+    min-width: 600px;
+    margin-bottom: 0;
+    white-space: nowrap;
+    table-layout: auto;
+}
+
+.files-table-container .table td,
+.files-table-container .table th {
+    padding: 0.75rem 0.5rem;
+}
+
+.files-table-container .table td:first-child {
+    max-width: 400px;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+    line-height: 1.5;
+}
+
+.files-table-container .table td:not(:first-child) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Hide rows by default (show only first 5) */
+.files-table-container:not(.expanded) .document-row:nth-child(n+6) {
+    display: none;
+}
+
+/* File Upload Container - Modern gradient design */
+.file-upload-container {
+    text-align: center;
+    padding: 2rem;
+    border: 2px dashed rgba(30, 64, 175, 0.3);
+    border-radius: 16px;
+    background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+    margin-bottom: 1.5rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.file-upload-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, rgba(30, 64, 175, 0.05) 0%, transparent 100%);
+    pointer-events: none;
+}
+
+.file-upload-container:hover {
+    border-color: rgba(30, 64, 175, 0.5);
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(30, 64, 175, 0.1);
+}
+
+.file-upload-container button {
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 8px rgba(30, 64, 175, 0.3);
+}
+
+.file-upload-container button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(30, 64, 175, 0.4);
+}
+
+.file-upload-info {
+    text-align: left;
+    margin-top: 1rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 8px;
+    backdrop-filter: blur(5px);
+}
+
+.file-upload-info small {
+    display: block;
+    color: #475569;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.file-types {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+}
+
+.file-type-group {
+    background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+    padding: 0.5rem;
+    border-radius: 6px;
+    border: 1px solid rgba(30, 64, 175, 0.1);
+    font-size: 0.8rem;
+    box-shadow: 0 2px 4px rgba(30, 64, 175, 0.05);
+}
+
+.file-type-group strong {
+    color: #1e40af;
+    font-weight: 700;
+}
+
+/* File Queue Styling - Modern design */
+.file-queue {
+    background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 1px solid rgba(30, 64, 175, 0.15);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 16px rgba(30, 64, 175, 0.08);
+}
+
+.file-queue h6 {
+    margin-bottom: 1rem;
+    color: #1e293b;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.file-queue-actions {
+    margin-top: 1rem;
+    text-align: center;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+}
+
+.file-queue-actions .btn {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid;
+}
+
+.file-queue-actions .btn-outline-secondary {
+    color: #64748b;
+    border-color: #64748b;
+    background: white;
+}
+
+.file-queue-actions .btn-outline-secondary:hover {
+    background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(100, 116, 139, 0.3);
+}
+
+.file-queue-actions .btn-outline-danger {
+    color: #dc2626;
+    border-color: #dc2626;
+    background: white;
+}
+
+.file-queue-actions .btn-outline-danger:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(220, 38, 38, 0.3);
+}
+
+.file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.file-queue-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid rgba(30, 64, 175, 0.1);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 4px rgba(30, 64, 175, 0.05);
+}
+
+.file-queue-item:hover {
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(59, 130, 246, 0.15);
+}
+
+.file-queue-item-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+}
+
+.file-icon {
+    font-size: 1.75rem;
+    opacity: 0.8;
+    color: #3b82f6;
+}
+
+.file-details {
+    flex: 1;
+}
+
+.file-name {
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 0.25rem;
+    font-size: 0.9rem;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.4;
+    max-width: 100%;
+}
+
+.file-meta {
+    font-size: 0.8rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.file-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-remove {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 4px rgba(220, 38, 38, 0.3);
+}
+
+.btn-remove:hover {
+    background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+    transform: scale(1.1);
+    box-shadow: 0 4px 8px rgba(220, 38, 38, 0.4);
+}
+
+.remove-icon {
+    line-height: 1;
+}
+
+/* Permissions Section Cards */
+.permissions-section .card {
+    border: 1px solid rgba(30, 64, 175, 0.15);
+    border-radius: 12px;
+    box-shadow: 0 8px 16px rgba(30, 64, 175, 0.08);
+    overflow: hidden;
+}
+
+.permissions-section .card-header {
+    background: linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 100%);
+    border-bottom: 1px solid rgba(30, 64, 175, 0.1);
+    padding: 1.25rem 1.5rem;
+}
+
+.permissions-section .card-header h5 {
+    margin: 0;
+    color: #1e293b;
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.permissions-section .card-header small {
+    color: #475569;
+    font-weight: 500;
+}
+
+.permissions-note .alert {
+    border-left: 4px solid #3b82f6;
+    background: linear-gradient(145deg, #dbeafe 0%, #bfdbfe 100%);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.1);
+}
+
+.permissions-note .alert h6 {
+    color: #1e40af;
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.permissions-note .alert ul {
+    color: #1e293b;
+    margin-bottom: 0;
+}
+
+.permissions-note .alert li {
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+}
+
+.permissions-note .badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.badge-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: 1px solid #059669;
+}
+
+.badge-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+    border: 1px solid #d97706;
+}
+
+.badge-secondary {
+    background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+    color: white;
+    border: 1px solid #475569;
+}
+
+/* Form Actions */
+.form-actions {
+    border-top: 1px solid rgba(30, 64, 175, 0.15);
+    padding-top: 1.5rem;
+    margin-top: 1.5rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.form-actions .btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid;
+    position: relative;
+    overflow: hidden;
+}
+
+.form-actions .btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+}
+
+.form-actions .btn:hover::before {
+    transform: translateX(0);
+}
+
+.form-actions .btn-primary {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+    border-color: #1e40af;
+    color: white;
+    box-shadow: 0 4px 8px rgba(30, 64, 175, 0.3);
+}
+
+.form-actions .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(30, 64, 175, 0.4);
+}
+
+.form-actions .btn-primary:disabled {
+    opacity: 0.7;
+    cursor: not-allowed !important;
+    transform: none;
+}
+
+.form-actions .btn-primary:disabled:hover {
+    transform: none;
+    box-shadow: 0 4px 8px rgba(30, 64, 175, 0.3);
+}
+
+.form-actions .btn-primary .fa-spinner {
+    animation: spin 1s linear infinite;
+    margin-right: 0.5rem;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.form-actions .btn-secondary {
+    background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+    border-color: #64748b;
+    color: #64748b;
+}
+
+.form-actions .btn-secondary:hover {
+    background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(100, 116, 139, 0.3);
+}
+
+/* Form Elements - Modern styling */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #1e293b;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid rgba(30, 64, 175, 0.15);
+    border-radius: 8px;
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    font-size: 0.9rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 4px rgba(30, 64, 175, 0.05);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #3b82f6;
+    background: #ffffff;
+    box-shadow: none;
+    transform: translateY(-1px);
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.form-check-input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: #1e40af;
+    cursor: pointer;
+}
+
+.form-check-label {
+    color: #1e293b;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+/* Enhanced permissions styling */
+#permissions-form {
+    margin-top: 1.5rem;
+    background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid rgba(30, 64, 175, 0.1);
+}
+
+#permissions-form .permission-group {
+    margin-bottom: 2rem;
+    padding: 0;
+    border: 1px solid rgba(30, 64, 175, 0.15);
+    border-radius: 12px;
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow: 0 8px 16px rgba(30, 64, 175, 0.08);
+    overflow: hidden;
+}
+
+#permissions-form .permission-group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.5rem;
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+    color: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(30, 64, 175, 0.3);
+}
+
+#permissions-form .permission-group-header h6 {
+    color: white;
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+#permissions-form .permission-table {
+    overflow: visible !important;
+    background: white !important;
+    border-radius: 0;
+    padding: 0 !important;
+    -webkit-overflow-scrolling: touch;
+    border: none;
+    box-shadow: none;
+}
+
+/* Wrapper cho table để scroll riêng trong #permissions-form */
+#permissions-form .permission-table > div:first-child {
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    max-width: 100%;
+}
+
+#permissions-form .permission-table > div:first-child::-webkit-scrollbar {
+    height: 8px;
+}
+
+#permissions-form .permission-table > div:first-child::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 4px;
+    margin: 0 4px;
+}
+
+#permissions-form .permission-table > div:first-child::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+#permissions-form .permission-table > div:first-child::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+#permissions-form .permission-table table {
+    width: 100% !important;
+    min-width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 0 !important;
+    background: white !important;
+    display: table !important;
+    table-layout: auto !important;
+    border: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+}
+
+#permissions-form .permission-table thead {
+    display: table-header-group !important;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+}
+
+#permissions-form .permission-table tbody {
+    display: table-row-group !important;
+    min-height: 120px !important;
+}
+
+#permissions-form .permission-table tr {
+    display: table-row !important;
+    height: 3rem !important;
+    transition: all 0.2s ease !important;
+}
+
+#permissions-form .permission-table tr:hover {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%) !important;
+}
+
+#permissions-form .permission-table th,
+#permissions-form .permission-table td {
+    display: table-cell !important;
+    padding: 1rem 1.25rem !important;
+    border: 1px solid rgba(30, 64, 175, 0.05) !important;
+    text-align: left !important;
+    vertical-align: middle !important;
+    height: 3.5rem !important;
+    box-sizing: border-box !important;
+    font-size: 0.95rem !important;
+}
+
+#permissions-form .permission-table th {
+    background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%) !important;
+    font-weight: 700 !important;
+    color: #1e293b !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.025em !important;
+    font-size: 0.9rem !important;
+}
+
+/* Table Enhancement */
+.table-responsive {
+    border-radius: 12px;
+    overflow-x: auto;
+    overflow-y: visible;
+    box-shadow: 0 8px 16px rgba(30, 64, 175, 0.08);
+    -webkit-overflow-scrolling: touch;
+}
+
+.table {
+    margin: 0;
+    background: white;
+    border: 1px solid rgba(30, 64, 175, 0.1);
+}
+
+.table thead th {
+    background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+    border-bottom: 2px solid rgba(30, 64, 175, 0.1);
+    color: #1e293b;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    font-size: 0.8rem;
+    padding: 1rem;
+}
+
+.table tbody td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid rgba(30, 64, 175, 0.05);
+    vertical-align: middle;
+    font-size: 0.875rem;
+}
+
+.table tbody tr:hover {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+/* Badge enhancements */
+.badge-info {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid #0284c7;
+}
+
+/* Action buttons in table */
+.btn-sm {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid;
+    margin: 0 0.125rem;
+}
+
+.btn-outline-primary {
+    color: #1e40af;
+    border-color: #1e40af;
+    background: white;
+}
+
+.btn-outline-primary:hover {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(30, 64, 175, 0.3);
+}
+
+.btn-outline-info {
+    color: #0ea5e9;
+    border-color: #0ea5e9;
+    background: white;
+}
+
+.btn-outline-info:hover {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(14, 165, 233, 0.3);
+}
+
+.btn-outline-danger {
+    color: #dc2626;
+    border-color: #dc2626;
+    background: white;
+}
+
+.btn-outline-danger:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(220, 38, 38, 0.3);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .edit-article-page .container {
+        padding: 1rem 0.5rem;
+        min-height: auto;
+    }
+    
+    .edit-article-page .card-header {
+        padding: 1rem 1.5rem;
+    }
+    
+    .edit-article-page .card-header h3 {
+        font-size: 1.5rem;
+    }
+    
+    .edit-article-page .card-body {
+        padding: 1.5rem;
+        overflow: visible !important;
+    }
+    
+    /* Files table responsive */
+    .files-section {
+        overflow: visible !important;
+        padding: 1rem;
+    }
+    
+    .files-table-container {
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        -webkit-overflow-scrolling: touch !important;
+        width: 100% !important;
+    }
+    
+    .files-table-container .table-responsive {
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        -webkit-overflow-scrolling: touch !important;
+        border-radius: 0;
+    }
+    
+    .files-section .table {
+        font-size: 0.85rem;
+        min-width: 500px;
+    }
+    
+    .files-section .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+    
+    #toggleFilesBtn {
+        width: 100%;
+        font-size: 0.9rem;
+    }
+    
+    .permissions-form-container .permission-controls {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .permissions-form-container .search-box {
+        width: 100%;
+    }
+    
+    .permissions-form-container .permission-group-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+        padding: 1.5rem;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    /* Fix permission-table overflow on tablet/mobile */
+    .permissions-form-container .permission-table {
+        padding: 0;
+        max-height: none;
+        overflow: visible;
+    }
+    
+    .permissions-form-container .permission-table > div:first-child {
+        overflow-x: auto;
+        overflow-y: visible;
+    }
+    
+    #permissions-form .permission-table {
+        min-height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+    
+    #permissions-form .permission-table > div:first-child {
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+    }
+    
+    #permissions-form .permission-group {
+        min-height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 1rem;
+    }
+    
+    /* Table font size similar to upload page */
+    .permissions-form-container th,
+    .permissions-form-container td {
+        padding: 0.75rem 1rem;
+        font-size: 0.85rem;
+    }
+    
+    #permissions-form .permission-table th,
+    #permissions-form .permission-table td {
+        padding: 0.75rem 1rem !important;
+        font-size: 0.85rem !important;
+    }
+    
+    /* Responsive pagination for mobile - same as upload */
+    .permissions-form-container .pagination-container {
+        padding: 1rem;
+        gap: 0.4rem;
+    }
+    
+    .permissions-form-container .btn-sm {
+        padding: 0.4rem 0.7rem;
+        font-size: 0.7rem;
+        min-width: auto;
+    }
+    
+    .permissions-form-container .page-info {
+        margin: 0 0.4rem;
+        font-size: 0.75rem;
+    }
+    
+    .file-queue-actions {
+        flex-direction: column;
+    }
+    
+    .file-types {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .form-actions .btn {
+        margin-bottom: 0.5rem;
+    }
+    
+    .file-queue-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    
+    .file-queue-item-info {
+        width: 100%;
+    }
+    
+    .file-details {
+        max-width: 100%;
+    }
+    
+    .file-name {
+        font-size: 0.85rem;
+        max-width: 100%;
+    }
+    
+    .file-actions {
+        align-self: flex-end;
+    }
+    
+    /* Table responsive for mobile */
+    .files-table-container .table td:first-child {
+        max-width: 200px;
+        font-size: 0.85rem;
+    }
+    
+    .files-table-container .table td {
+        padding: 0.5rem 0.25rem;
+    }
+    
+}
+
+/* Fix Bootstrap Conflicts */
+.edit-article-page {
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    min-height: 100vh;
+    padding-top: 0;
+}
+
+.edit-article-page .form-control {
+    box-sizing: border-box;
+}
+
+.edit-article-page .btn:focus {
+    box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.2);
+}
+
+.edit-article-page .form-check-input:checked {
+    background-color: #1e40af;
+    border-color: #1e40af;
+}
+
+/* Ensure proper button styling */
+.edit-article-page .btn-primary {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%) !important;
+    border-color: #1e40af !important;
+    color: white !important;
+}
+
+.edit-article-page .btn-secondary {
+    background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%) !important;
+    border-color: #64748b !important;
+    color: #64748b !important;
+}
+
+/* Override Bootstrap table styles */
+.edit-article-page .table {
+    background-color: transparent !important;
+}
+
+.edit-article-page .table th,
+.edit-article-page .table td {
+    border-top: none !important;
+}
+
+/* Fix badge styling */
+.edit-article-page .badge {
+    font-weight: 600 !important;
+    font-size: 0.73rem !important;
+}
+
+/* Share All Section Styles - Redesigned for Edit Article */
+.edit-article-page .share-all-section {
+    background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 2px solid rgba(30, 64, 175, 0.15);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(30, 64, 175, 0.08);
+}
+
+.edit-article-page .share-all-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
+}
+
+.edit-article-page .share-all-section .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.edit-article-page .share-all-section .section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #1e293b;
+    font-weight: 600;
+    font-size: 1rem;
+    margin: 0;
+}
+
+.edit-article-page .share-all-section .section-title i {
+    color: #3b82f6;
+    font-size: 1.1rem;
+}
+
+.edit-article-page .share-all-section .share-all-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.edit-article-page .btn-share-all {
+    background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+    color: #1e40af;
+    border: 2px solid #e2e8f0;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(30, 64, 175, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.edit-article-page .btn-share-all::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+    transition: left 0.6s ease;
+}
+
+.edit-article-page .btn-share-all:hover {
+    background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(30, 64, 175, 0.15);
+    color: #1e40af;
+}
+
+.edit-article-page .btn-share-all:hover::before {
+    left: 100%;
+}
+
+.edit-article-page .btn-share-all.active {
+    background: linear-gradient(145deg, #1e40af 0%, #3b82f6 100%);
+    color: white;
+    border-color: #1e40af;
+    box-shadow: 0 6px 20px rgba(30, 64, 175, 0.25);
+}
+
+.edit-article-page .btn-share-all.active:hover {
+    background: linear-gradient(145deg, #1e3a8a 0%, #1e40af 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(30, 64, 175, 0.3);
+    color: white;
+}
+
+.edit-article-page .btn-share-all i {
+    font-size: 0.875rem;
+    transition: transform 0.3s ease;
+}
+
+.edit-article-page .btn-share-all:hover i {
+    transform: scale(1.1);
+}
+
+.edit-article-page .share-all-status {
+    background: linear-gradient(145deg, #dcfdf4 0%, #bbf7d0 100%);
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    color: #065f46;
+    font-weight: 600;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-shadow: 0 2px 8px rgba(34, 197, 94, 0.1);
+}
+
+.edit-article-page .share-all-status i {
+    color: #059669;
+    font-size: 1rem;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.8;
+        transform: scale(1.05);
+    }
+}
+
+/* Improved Permission Form Container */
+#permissions-form .permissions-form-container {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+}
+
+#permissions-form #permissionGroupsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Responsive Design for Share All Section */
+@media (max-width: 768px) {
+    .edit-article-page .share-all-section {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .edit-article-page .share-all-section .section-header {
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .edit-article-page .btn-share-all {
+        padding: 0.65rem 1rem;
+        font-size: 0.8rem;
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .edit-article-page .share-all-status {
+        padding: 0.65rem 0.75rem;
+        font-size: 0.8rem;
+        text-align: center;
+    }
+    
+    /* Permissions form optimization for tablet */
+    .permissions-form-container {
+        padding: 0.75rem;
+        margin: 0.75rem 0;
+    }
+    
+    #permissions-form .permissions-form-container {
+        padding: 0;
+        margin: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+    }
+    
+    .permissions-form-container .permission-group {
+        margin-bottom: 1rem;
+    }
+    
+    #permissions-form .permission-group {
+        margin-bottom: 1rem;
+        padding: 0;
+    }
+    
+    .permissions-form-container .permission-group-header {
+        padding: 1rem;
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: stretch;
+    }
+    
+    #permissions-form .permission-group-header {
+        padding: 1rem;
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: stretch;
+        margin-bottom: 0;
+    }
+    
+    .permissions-form-container .permission-group-header h6 {
+        font-size: 1rem;
+    }
+    
+    .permissions-form-container .permission-controls {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+    }
+    
+    .permissions-form-container .search-box {
+        flex: 1 1 100%;
+        width: 100%;
+        height: 2.75rem;
+        font-size: 0.95rem;
+        padding: 0 1rem;
+    }
+    
+    /* Buttons row */
+    .permissions-form-container .permission-controls .btn {
+        flex: 1 1 calc(50% - 0.375rem);
+        min-width: 0;
+        padding: 0.65rem 0.85rem;
+        font-size: 0.85rem;
+        white-space: nowrap;
+        text-align: center;
+    }
+    
+    .permissions-form-container .permission-table {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .permissions-form-container table {
+        min-width: 100%;
+        width: 100%;
+        font-size: 0.85rem;
+    }
+    
+    #permissions-form .permission-table table {
+        min-width: 100% !important;
+        width: 100% !important;
+    }
+    
+    .permissions-form-container th,
+    .permissions-form-container td {
+        padding: 0.85rem 1rem;
+        font-size: 0.85rem;
+        white-space: normal;
+        word-wrap: break-word;
+    }
+    
+    #permissions-form .permission-table th,
+    #permissions-form .permission-table td {
+        padding: 0.85rem 1rem !important;
+        font-size: 0.85rem !important;
+        height: auto !important;
+        white-space: normal !important;
+        word-wrap: break-word !important;
+    }
+    
+    .permissions-form-container th {
+        font-size: 0.8rem;
+    }
+    
+    .permissions-form-container .pagination-container {
+        padding: 0.85rem;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+    }
+    
+    .permissions-form-container .btn-sm {
+        padding: 0.4rem 0.7rem;
+        font-size: 0.75rem;
+    }
+    
+    .permissions-form-container .page-info {
+        font-size: 0.8rem;
+        margin: 0 0.5rem;
+        width: 100%;
+        text-align: center;
+        margin-top: 0.5rem;
+    }
+    
+    .permissions-form-container .department-badge,
+    .permissions-form-container .branch-badge,
+    .permissions-form-container .role-badge {
+        padding: 0.35rem 0.65rem;
+        font-size: 0.75rem;
+        display: inline-block;
+        margin: 0.15rem;
+    }
+    
+    /* Form action buttons optimization for tablet */
+    .form-actions {
+        padding-top: 1.25rem;
+        margin-top: 1.25rem;
+        gap: 0.75rem;
+    }
+    
+    .form-actions .btn {
+        padding: 0.65rem 1.25rem;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .edit-article-page .card-body {
+        padding: 1rem;
+        overflow: visible !important;
+    }
+    
+    .edit-article-page .card-header h3 {
+        padding: 1rem;
+        font-size: 1.25rem;
+    }
+    
+    /* Files section mobile optimization */
+    .files-section {
+        padding: 0.75rem;
+        overflow: visible !important;
+    }
+    
+    .files-table-container {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        width: 100% !important;
+    }
+    
+    .files-table-container .table-responsive {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    
+    .files-section .table {
+        font-size: 0.75rem;
+        min-width: 450px;
+    }
+    
+    .files-section .table th,
+    .files-section .table td {
+        padding: 0.5rem 0.25rem;
+    }
+    
+    .files-section .btn-sm {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.7rem;
+    }
+    
+    /* Fix permission-table overflow on mobile */
+    .permissions-form-container .permission-table {
+        padding: 0;
+        max-height: none;
+        overflow: visible;
+    }
+    
+    .permissions-form-container .permission-table > div:first-child {
+        overflow-x: auto;
+        overflow-y: visible;
+    }
+    
+    #permissions-form .permission-table {
+        min-height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+    
+    #permissions-form .permission-table > div:first-child {
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+    }
+    
+    #permissions-form .permission-group {
+        min-height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+    
+    /* Permissions form optimization for mobile */
+    .permissions-form-container {
+        padding: 0.5rem;
+        margin: 0.5rem 0;
+        border-radius: 12px;
+    }
+    
+    #permissions-form .permissions-form-container {
+        padding: 0;
+        margin: 0;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    
+    .permissions-form-container .permission-group {
+        margin-bottom: 0.75rem;
+    }
+    
+    #permissions-form .permission-group {
+        margin-bottom: 0.75rem;
+        padding: 0;
+        overflow: visible;
+    }
+    
+    .permissions-form-container .permission-group-header {
+        padding: 0.75rem 0.85rem;
+    }
+    
+    .permissions-form-container .permission-group-header h6 {
+        font-size: 0.9rem;
+    }
+    
+    .permissions-form-container .search-box {
+        flex: 1 1 100%;
+        width: 100%;
+        height: 2.5rem;
+        font-size: 0.9rem;
+        padding: 0 1rem;
+    }
+    
+    /* Buttons row for mobile */
+    .permissions-form-container .permission-controls {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        align-items: center;
+    }
+    
+    .permissions-form-container .permission-controls .btn {
+        flex: 1 1 calc(50% - 0.325rem);
+        min-width: 0;
+        padding: 0.6rem 0.75rem;
+        font-size: 0.8rem;
+        white-space: nowrap;
+        text-align: center;
+    }
+    
+    .permissions-form-container .permission-table {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    
+    .permissions-form-container table {
+        min-width: 100%;
+        width: 100%;
+        font-size: 0.8rem;
+    }
+    
+    #permissions-form .permission-table table {
+        min-width: 100% !important;
+        width: 100% !important;
+    }
+    
+    .permissions-form-container th,
+    .permissions-form-container td {
+        padding: 0.65rem 0.75rem;
+        font-size: 0.8rem;
+        white-space: normal;
+        word-wrap: break-word;
+    }
+    
+    #permissions-form .permission-table tbody {
+        min-height: auto !important;
+    }
+    
+    .permissions-form-container th {
+        font-size: 0.75rem;
+        padding: 0.75rem 0.75rem;
+    }
+    
+    #permissions-form .permission-table th,
+    #permissions-form .permission-table td {
+        padding: 0.65rem 0.75rem !important;
+        font-size: 0.8rem !important;
+    }
+    
+    /* Label clickable area improvement */
+    #permissions-form .permission-table label,
+    .permissions-form-container .permission-table label {
+        display: block;
+        width: 100%;
+        cursor: pointer;
+        padding: 0.25rem 0;
+    }
+    
+    /* Checkbox spacing */
+    #permissions-form .permission-table td:first-child,
+    .permissions-form-container .permission-table td:first-child {
+        text-align: center;
+        width: 50px;
+    }
+    
+    /* Pagination optimization */
+    .permissions-form-container .pagination-container {
+        padding: 0.65rem;
+        gap: 0.3rem;
+        flex-wrap: wrap;
+    }
+    
+    .permissions-form-container .btn-sm {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.7rem;
+        border-width: 1px;
+        min-width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .permissions-form-container .page-info {
+        margin: 0 0.3rem;
+        font-size: 0.75rem;
+        width: 100%;
+        text-align: center;
+        margin-top: 0.5rem;
+    }
+    
+    /* Badges optimization */
+    .permissions-form-container .department-badge,
+    .permissions-form-container .branch-badge,
+    .permissions-form-container .role-badge {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.7rem;
+        display: inline-block;
+        margin: 0.1rem;
+        white-space: nowrap;
+    }
+    
+    /* Checkbox size */
+    .permissions-form-container .permission-checkbox {
+        transform: scale(1.1);
+    }
+    
+    /* Form action buttons optimization for mobile */
+    .form-actions {
+        padding-top: 1rem;
+        margin-top: 1rem;
+        gap: 0.65rem;
+    }
+    
+    .form-actions .btn {
+        padding: 0.6rem 1rem;
+        font-size: 0.8rem;
+    }
+}
+
+/* Extra small mobile devices */
+@media (max-width: 400px) {
+    /* Permissions form optimization for very small screens */
+    .permissions-form-container {
+        padding: 0.4rem;
+        margin: 0.4rem 0;
+        border-radius: 10px;
+    }
+    
+    #permissions-form .permissions-form-container {
+        padding: 0;
+        margin: 0;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    
+    .permissions-form-container .permission-group {
+        margin-bottom: 0.5rem;
+    }
+    
+    #permissions-form .permission-group {
+        margin-bottom: 0.5rem;
+        padding: 0;
+        overflow: visible;
+    }
+    
+    .permissions-form-container .permission-group-header {
+        padding: 0.65rem 0.75rem;
+    }
+    
+    .permissions-form-container .permission-group-header h6 {
+        font-size: 0.85rem;
+    }
+    
+    .permissions-form-container .search-box {
+        flex: 1 1 100%;
+        width: 100%;
+        height: 2.25rem;
+        font-size: 0.85rem;
+        padding: 0 0.85rem;
+    }
+    
+    /* Buttons row for very small screens */
+    .permissions-form-container .permission-controls {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+    }
+    
+    .permissions-form-container .permission-controls .btn {
+        flex: 1 1 calc(50% - 0.25rem);
+        min-width: 0;
+        padding: 0.55rem 0.65rem;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        text-align: center;
+    }
+    
+    .permissions-form-container table {
+        min-width: 100%;
+        width: 100%;
+        font-size: 0.75rem;
+    }
+    
+    #permissions-form .permission-table table {
+        min-width: 100% !important;
+        width: 100% !important;
+    }
+    
+    .permissions-form-container th,
+    .permissions-form-container td {
+        padding: 0.5rem 0.6rem;
+        font-size: 0.75rem;
+    }
+    
+    .permissions-form-container th {
+        font-size: 0.7rem;
+        padding: 0.6rem 0.6rem;
+    }
+    
+    .permissions-form-container .pagination-container {
+        padding: 0.5rem;
+        gap: 0.25rem;
+    }
+    
+    .permissions-form-container .btn-sm {
+        padding: 0.3rem 0.5rem;
+        font-size: 0.65rem;
+        min-width: 28px;
+        height: 28px;
+    }
+    
+    .permissions-form-container .page-info {
+        font-size: 0.7rem;
+        margin: 0.25rem;
+    }
+    
+    .permissions-form-container .department-badge,
+    .permissions-form-container .branch-badge,
+    .permissions-form-container .role-badge {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.65rem;
+        margin: 0.05rem;
+    }
+    
+    .permissions-form-container .permission-checkbox {
+        transform: scale(1.0);
+    }
+    
+    /* Form action buttons optimization for very small screens */
+    .form-actions {
+        padding-top: 0.85rem;
+        margin-top: 0.85rem;
+        gap: 0.5rem;
+    }
+    
+    .form-actions .btn {
+        padding: 0.55rem 0.85rem;
+        font-size: 0.75rem;
+        border-radius: 10px;
+    }
+}
+
+/* Selection Summary Styles */
+.edit-article-page .selection-summary {
+    background: linear-gradient(135deg, #e0f2fe 0%, #b3e5fc 100%);
+    border: 1px solid #0ea5e9;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    color: #0c4a6e;
+}
+
+.edit-article-page .selection-summary h4 {
+    color: #0c4a6e;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.edit-article-page .selection-summary .summary-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* Permission Controls Responsive Improvements */
+@media (max-width: 1024px) {
+    .permissions-form-container .permission-controls {
+        flex-wrap: wrap;
+    }
+    
+    .permissions-form-container .permission-controls .btn {
+        flex: 1 1 auto;
+        min-width: 120px;
+    }
+    
+    .permissions-form-container .search-box {
+        flex: 1 1 100%;
+        min-width: 100%;
+    }
+    
+    /* Table filename responsive for tablet */
+    .files-table-container .table td:first-child {
+        max-width: 300px;
+        font-size: 0.9rem;
+    }
+    
+    .file-queue-item-info {
+        max-width: calc(100% - 50px);
+    }
+    
+    .file-details {
+        max-width: 100%;
+    }
+}
+
+/* iPad Pro and Tablet Landscape */
+@media (max-width: 1024px) and (orientation: landscape) {
+    #permissions-form .permission-group {
+        padding: 0;
+    }
+    
+    .permissions-form-container .permission-group-header {
+        padding: 1rem 1.25rem;
+    }
+    
+    .permissions-form-container table {
+        font-size: 0.9rem;
+    }
+}
+
+/* iPad and Tablet Portrait */
+@media (max-width: 768px) and (orientation: portrait) {
+    #permissions-form {
+        padding: 1rem;
+    }
+    
+    .permissions-section .card-body {
+        padding: 1rem;
+    }
+    
+    .permissions-form-container .permission-group-header {
+        padding: 0.85rem 1rem;
+    }
+}
+
+/* Better touch targets for mobile */
+@media (max-width: 768px) {
+    .permissions-form-container .permission-checkbox {
+        transform: scale(1.2);
+        min-width: 18px;
+        min-height: 18px;
+    }
+    
+    .permissions-form-container td label {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+    }
+}

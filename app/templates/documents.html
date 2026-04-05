@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+
+{% block title %}Danh sách tài liệu - Document Upload{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/documents.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% if current_user.is_admin() %}
+    <h2>Quản lý tài liệu</h2>
+    {% else %}
+    <h2>Danh sách tài liệu</h2>
+    {% endif %}
+
+    <!-- Filter Tabs -->
+    <div class="nav nav-tabs document-filter-tabs mb-3">
+        {% if current_user.is_admin() %}
+        <!-- Admin Filters -->
+        <a class="nav-link {% if current_filter == 'all' or not current_filter %}active{% endif %}" 
+           href="{{ url_for('documents.list', filter='all') }}">
+            <i class="fas fa-list"></i> Tất cả
+        </a>
+        <a class="nav-link {% if current_filter == 'private' %}active{% endif %}" 
+           href="{{ url_for('documents.list', filter='private') }}">
+            <i class="fas fa-lock"></i> Tài liệu riêng tư
+        </a>
+        <a class="nav-link {% if current_filter == 'public' %}active{% endif %}" 
+           href="{{ url_for('documents.list', filter='public') }}">
+            <i class="fas fa-globe"></i> Tài liệu công khai
+        </a>
+        {% else %}
+        <!-- User Filters -->
+        <a class="nav-link {% if current_filter == 'all' or not current_filter %}active{% endif %}" 
+           href="{{ url_for('documents.list', filter='all') }}">
+            <i class="fas fa-list"></i> Tất cả
+        </a>
+        <a class="nav-link {% if current_filter == 'private' %}active{% endif %}" 
+           href="{{ url_for('documents.list', filter='private') }}">
+            <i class="fas fa-lock"></i> Riêng tư
+        </a>
+        <a class="nav-link {% if current_filter == 'shared_with_me' %}active{% endif %}" 
+           href="{{ url_for('documents.list', filter='shared_with_me') }}">
+            <i class="fas fa-share"></i> Tài liệu được chia sẻ
+        </a>
+        <a class="nav-link {% if current_filter == 'shared_by_me' %}active{% endif %}" 
+           href="{{ url_for('documents.list', filter='shared_by_me') }}">
+            <i class="fas fa-share-alt"></i> Tài liệu đã chia sẻ
+        </a>
+        {% endif %}
+    </div>
+    
+    <div class="actions">
+        <a href="{{ url_for('documents.upload') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i>
+            <span class="btn-text">Đăng tải</span>
+        </a>
+        <a href="{{ url_for('documents.trash') }}" class="btn btn-outline-warning">
+            <i class="fas fa-trash"></i>
+            <span class="btn-text">Thùng rác</span>
+        </a>
+        <a href="{{ url_for('documents.list') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-sync-alt"></i>
+            <span class="btn-text">Làm mới</span>
+        </a>
+    </div>
+    {% if articles %}
+        <div class="bulk-actions-container">
+            <div class="bulk-actions">
+                <!-- Bulk Actions -->
+                <div class="bulk-actions-section">
+                    <div class="bulk-actions-label">
+                        <i class="fas fa-tasks"></i>
+                        <span>Thao tác:</span>
+                    </div>
+                    <div class="bulk-actions-buttons">
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="selectAll()">
+                            <i class="fas fa-check-square"></i> Chọn tất cả
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="deselectAll()">
+                            <i class="fas fa-square"></i> Bỏ chọn
+                        </button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteSelected()" id="deleteSelectedBtn" disabled>
+                            <i class="fas fa-trash-alt"></i> Xóa (<span id="selectedCount">0</span>)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search Box -->
+                <div class="search-box-inline">
+                    <div class="search-input-wrapper">
+                        <div class="search-input-group">
+                            <input type="text" 
+                                   id="searchInput" 
+                                   class="search-input" 
+                                   placeholder="🔍 Tìm kiếm bài viết..."
+                                   value="{{ search_query or '' }}"
+                                   autocomplete="off">
+                            <button type="button" id="searchBtn" class="btn-primary" title="Tìm kiếm">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            <button type="button" id="clearSearchBtn" class="clear-btn" title="Xóa tìm kiếm">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <!-- Search Suggestions Dropdown -->
+                        <div class="search-suggestions" id="searchSuggestions" style="display: none;">
+                            <div class="suggestions-header">
+                                <i class="fas fa-lightbulb"></i> Gợi ý tìm kiếm
+                            </div>
+                            <div class="suggestions-list" id="suggestionsList">
+                                <!-- Suggestions will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                    {% if search_query %}
+                    <div class="search-info" id="searchInfo">
+                        <small class="search-result-info" id="searchResultInfo">
+                            <i class="fas fa-search"></i> 
+                            Tìm thấy <strong id="searchResultCount">{{ pagination.total }}</strong> kết quả
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {% if articles %}
+        <!-- Mobile Card View -->
+        <div class="documents-mobile-cards">
+            {% for article in articles %}
+            <div class="mobile-article-card" data-article-id="{{ article.id }}">
+                <div class="mobile-card-header">
+                    <a href="{{ url_for('documents.view_article', article_id=article.id) }}" class="mobile-title-link">
+                        <h3 class="mobile-article-title">{{ article.title }}</h3>
+                    </a>
+                    <div class="mobile-article-meta">
+                        <span class="mobile-meta-item">
+                            <i class="fas fa-user"></i> {{ article.author.name or article.author.userName }}
+                        </span>
+                        <span class="mobile-meta-item">
+                            <i class="fas fa-calendar"></i> {{ article.DateOfPosting|vn_datetime }}
+                        </span>
+                        <span class="mobile-meta-item">
+                            {% if article.status.value == 'public' %}
+                                <span class="badge badge-public">Công khai</span>
+                            {% elif article.status.value == 'private' %}
+                                <span class="badge badge-private">Riêng tư</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                {% if article.describeArticle %}
+                <div class="mobile-article-description">{{ article.describeArticle }}</div>
+                {% endif %}
+                
+                {% if article.documents %}
+                <div class="mobile-documents-list" data-article-id="{{ article.id }}">
+                    <div class="mobile-documents-header">
+                        <i class="fas fa-paperclip"></i>
+                        <span>{{ article.documents | length }} file đính kèm</span>
+                    </div>
+                    <div class="mobile-documents-container">
+                        {% for document in article.documents %}
+                        <div class="mobile-document-item {% if loop.index > 3 %}mobile-document-hidden{% endif %}">
+                            <a href="{{ url_for('documents.download_document', document_id=document.id) }}" 
+                               class="mobile-document-link"
+                               download>
+                                <i class="fas fa-file-pdf"></i>
+                                <span class="mobile-document-name">{{ document.name }}</span>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if article.documents | length > 3 %}
+                    <button class="mobile-documents-toggle-btn" 
+                            data-article-id="{{ article.id }}"
+                            onclick="toggleDocumentsList(this)">
+                        <i class="fas fa-chevron-down"></i>
+                        <span class="toggle-text">Xem thêm {{ article.documents | length - 3 }} file</span>
+                    </button>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <div class="mobile-card-actions">
+                    <a href="{{ url_for('documents.view_article', article_id=article.id) }}" 
+                       class="btn btn-sm btn-info mobile-action-btn">
+                        <i class="fas fa-eye"></i> Chi tiết
+                    </a>
+                    {% if article.can_edit %}
+                    <button type="button" 
+                            class="btn btn-sm btn-outline-danger mobile-action-btn" 
+                            data-article-id="{{ article.id }}"
+                            data-article-title="{{ article.title }}"
+                            onclick="showDeleteConfirm(this.dataset.articleId, this.dataset.articleTitle)">
+                        <i class="fas fa-trash-alt"></i> Xóa
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Desktop Table View -->
+        <div class="documents-table">
+            <table class="table" id="documentsTable">
+                <thead>
+                    <tr>
+                        <th width="40">
+                            <input type="checkbox" id="masterCheckbox" onchange="toggleAll(this)">
+                        </th>
+                        <th>Tiêu đề bài viết</th>
+                        <th>Trạng thái</th>
+                        <th>Tác giả</th>
+                        <th>Ngày tạo</th>
+                        <th>Phân quyền</th>
+                        <th>Số file đính kèm</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="documentsTableBody">
+                    {% for article in articles %}
+                    <tr data-document-id="{{ article.id }}">
+                        <td>
+                            {% if article.can_edit %}
+                            <input type="checkbox" class="document-checkbox" value="{{ article.id }}" onchange="updateSelectedCount()">
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('documents.view_article', article_id=article.id) }}" class="article-title-link">
+                                <strong>{{ article.title }}</strong>
+                            </a>
+                        </td>
+                        <td>
+                            {% if article.status.value == 'public' %}
+                                <span class="badge badge-public">Công khai</span>
+                            {% elif article.status.value == 'private' %}
+                                <span class="badge badge-private">Riêng tư</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ article.author.name or article.author.userName }}</td>
+                        <td>{{ article.DateOfPosting|vn_datetime }}</td>
+                        <td>
+                            {% set permission_counts = article.get_permission_counts_excluding_admin() %}
+                            {% if permission_counts.total_count > 0 %}
+                                <div class="permissions-summary">
+                                    <span class="badge badge-info">{{ permission_counts.total_count }} phân quyền</span>
+                                    <div class="permissions-detail">
+                                        {% if permission_counts.user_count > 0 %}<small class="badge badge-info">{{ permission_counts.user_count }} người</small>{% endif %}
+                                        {% if permission_counts.dept_count > 0 %}<small class="badge badge-warning">{{ permission_counts.dept_count }} phòng ban</small>{% endif %}
+                                        {% if permission_counts.branch_count > 0 %}<small class="badge badge-success">{{ permission_counts.branch_count }} chi nhánh</small>{% endif %}
+                                        {% if permission_counts.role_count > 0 %}<small class="badge badge-secondary">{{ permission_counts.role_count }} vai trò</small>{% endif %}
+                                    </div>
+                                </div>
+                            {% else %}
+                                <small class="text-muted">Chỉ tác giả</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set document_count = article.documents | length %}
+                            {% if document_count > 0 %}
+                                <span class="badge badge-primary">{{ document_count }} file</span>
+                            {% else %}
+                                <span class="text-muted">Không có file</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('documents.view_article', article_id=article.id) }}" class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i> Chi tiết
+                            </a>
+                            {% if article.can_edit %}
+                            <button type="button" class="btn btn-sm btn-outline-danger delete-btn" 
+                                    data-article-id="{{ article.id }}"
+                                    data-article-title="{{ article.title }}"
+                                    onclick="showDeleteConfirm(this.dataset.articleId, this.dataset.articleTitle)">
+                                <i class="fas fa-trash-alt"></i> Xóa
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>   
+        
+        <!-- Pagination Controls -->
+        {% if pagination.pages > 1 %}
+        <div class="pagination-wrapper mt-2">
+            <nav aria-label="Document pagination">
+                <ul class="pagination justify-content-center">
+                    <!-- Previous Page -->
+                    {% if pagination.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('documents.list', 
+                                page=pagination.prev_num, 
+                                filter=current_filter,
+                                search=search_query if search_query else '') }}" 
+                                aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                                <span class="sr-only">Trang trước</span>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link" aria-hidden="true">&laquo;</span>
+                        </li>
+                    {% endif %}
+                    
+                    <!-- Page Numbers -->
+                    {% set start_page = [pagination.page - 2, 1] | max %}
+                    {% set end_page = [pagination.page + 2, pagination.pages] | min %}
+                    
+                    {% if start_page > 1 %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('documents.list', 
+                                page=1, 
+                                filter=current_filter,
+                                search=search_query if search_query else '') }}">1</a>
+                        </li>
+                        {% if start_page > 2 %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                    
+                    {% for page_num in range(start_page, end_page + 1) %}
+                        {% if page_num == pagination.page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('documents.list', 
+                                    page=page_num, 
+                                    filter=current_filter,
+                                    search=search_query if search_query else '') }}">{{ page_num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if end_page < pagination.pages %}
+                        {% if end_page < pagination.pages - 1 %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        {% endif %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('documents.list', 
+                                page=pagination.pages, 
+                                filter=current_filter,
+                                search=search_query if search_query else '') }}">{{ pagination.pages }}</a>
+                        </li>
+                    {% endif %}
+                    
+                    <!-- Next Page -->
+                    {% if pagination.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('documents.list', 
+                                page=pagination.next_num, 
+                                filter=current_filter,
+                                search=search_query if search_query else '') }}" 
+                                aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                                <span class="sr-only">Trang sau</span>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link" aria-hidden="true">&raquo;</span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            
+            <!-- Pagination Info -->
+            <div class="pagination-info text-center mt-2 text-muted">
+                <small>
+                    Trang {{ pagination.page }} trên {{ pagination.pages }} 
+                    ({{ pagination.total }} tài liệu)
+                </small>
+            </div>
+        </div>
+        {% endif %}
+    {% else %}
+        <div class="no-documents">
+            {% if current_filter == 'private' %}
+                <p><i class="fas fa-lock fa-2x text-muted mb-3"></i></p>
+                {% if current_user.is_admin() %}
+                    <p>Không có tài liệu riêng tư nào trong hệ thống. Tài liệu riêng tư của tất cả người dùng sẽ hiển thị ở đây.</p>
+                {% else %}
+                    <p>Không có bài viết riêng tư nào. <a href="{{ url_for('documents.upload') }}">Upload bài viết mới</a></p>
+                {% endif %}
+            {% elif current_filter == 'public' %}
+                <p><i class="fas fa-globe fa-2x text-muted mb-3"></i></p>
+                {% if current_user.is_admin() %}
+                    <p>Không có tài liệu công khai nào trong hệ thống. Tài liệu công khai của tất cả người dùng sẽ hiển thị ở đây.</p>
+                {% else %}
+                    <p>Không có tài liệu công khai nào.</p>
+                {% endif %}
+            {% elif current_filter == 'shared_with_me' %}
+                <p><i class="fas fa-share fa-2x text-muted mb-3"></i></p>
+                <p>Không có bài viết được chia sẻ nào. Các bài viết được người khác chia sẻ với bạn sẽ hiển thị ở đây.</p>
+            {% elif current_filter == 'shared_by_me' %}
+                <p><i class="fas fa-share-alt fa-2x text-muted mb-3"></i></p>
+                <p>Bạn chưa chia sẻ bài viết nào. <a href="{{ url_for('documents.upload') }}">Upload và chia sẻ bài viết</a></p>
+            {% else %}
+                <p><i class="fas fa-folder-open fa-2x text-muted mb-3"></i></p>
+                {% if current_user.is_admin() %}
+                    <p>Không có tài liệu nào trong hệ thống. Tất cả tài liệu của người dùng sẽ hiển thị ở đây.</p>
+                {% else %}
+                    <p>Không có bài viết nào. <a href="{{ url_for('documents.upload') }}">Upload bài viết đầu tiên</a></p>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-exclamation-triangle"></i> Xác nhận xóa</h3>
+            <span class="close-btn" onclick="closeDeleteModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p>Bạn có chắc chắn muốn xóa tài liệu này không?</p>
+            <p><strong id="documentName"></strong></p>
+            <div class="alert alert-info mb-3">
+                <i class="fas fa-info-circle"></i> 
+                <strong>Thông tin:</strong> 
+                <ul class="mb-0 mt-2">
+                    <li>Tài liệu sẽ được chuyển vào <strong>Thùng rác</strong></li>
+                    <li>Status hiện tại sẽ được lưu lại để khôi phục chính xác</li>
+                    <li>Có thể khôi phục trong vòng <strong>7 ngày</strong></li>
+                    <li>Sau 7 ngày sẽ bị xóa vĩnh viễn tự động</li>
+                </ul>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Hủy</button>
+            <button type="button" class="btn btn-danger" onclick="executeDelete()" id="confirmDeleteBtn">
+                <i class="fas fa-trash-alt"></i> Xóa tài liệu
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form for delete -->
+<form id="deleteForm" method="POST" style="display: none;">
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/documents.js') }}"></script>
+{% endblock %}

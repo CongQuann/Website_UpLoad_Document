@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}Chi tiết bài viết - Document Upload{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="article-detail">
+        <div class="article-header">
+            <div class="article-title">
+                <h2>{{ article.title }}</h2>
+            </div>
+            <div class="article-actions">
+                {% if can_edit %}
+                <a href="{{ url_for('documents.edit_article', article_id=article.id) }}" class="btn btn-warning">✏️ Chỉnh sửa</a>
+                {% endif %}
+                <a href="{{ url_for('documents.list') }}" class="btn btn-secondary">← Quay lại danh sách</a>
+            </div>
+        </div>
+        
+        <div class="article-info">
+            <div class="info-section">
+                <h3>Thông tin chung</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>Tiêu đề:</strong>
+                        <p>{{ article.title }}</p>
+                    </div>
+                    <div class="info-item">
+                        <strong>Tác giả:</strong>
+                        <p>{{ article.author.name or article.author.userName }}</p>
+                    </div>
+                    <div class="info-item">
+                        <strong>Ngày đăng:</strong>
+                        <p>{{ article.DateOfPosting|vn_datetime }}</p>
+                    </div>
+                    <div class="info-item">
+                        <strong>Trạng thái:</strong>
+                        <p>
+                            {% if article.status.name == 'public' %}
+                                <span class="badge badge-public">Công khai</span>
+                            {% elif article.status.name == 'private' %}
+                                <span class="badge badge-private">Riêng tư</span>
+                            {% elif article.status.name == 'deleted' %}
+                                <span class="badge badge-deleted">Đã xóa</span>
+                            {% else %}
+                                <span class="badge badge-unknown">{{ article.status.name|title }}</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                <div class="info-item full-width">
+                    <strong>Mô tả:</strong>
+                    <p>{{ article.describeArticle or 'Không có mô tả' }}</p>
+                </div>
+            </div>
+            
+            <div class="permissions-section">
+                <h3>Danh sách người được phân quyền</h3>
+                {% if access_users %}
+                    {% set view_users = access_users|selectattr('permission', 'equalto', 'view')|list %}
+                    {% set edit_users = access_users|selectattr('permission', 'equalto', 'edit')|list %}
+                    
+                    <div class="access-list">
+                        {% if view_users %}
+                        <div class="permission-group">
+                            <div class="permission-group-header">
+                                <span class="permission-icon view-icon">👁️</span>
+                                <h4>Quyền xem ({{ view_users|length }})</h4>
+                            </div>
+                            <div class="permission-group-items" id="viewUsersList">
+                                {% for access in view_users %}
+                                <span class="access-type-badge access-type-{{ access.type }} {% if loop.index > 6 %}hidden-item{% endif %}">
+                                    {% if access.type == 'user' %}👤
+                                    {% elif access.type == 'department' %}🏢
+                                    {% elif access.type == 'branch' %}🏬
+                                    {% elif access.type == 'role' %}👥
+                                    {% endif %}
+                                    {{ access.name }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% if view_users|length > 6 %}
+                            <button class="btn-show-more" onclick="togglePermissionItems('viewUsersList', this)">
+                                <i class="fas fa-chevron-down"></i> Xem thêm ({{ view_users|length - 6 }})
+                            </button>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        {% if edit_users %}
+                        <div class="permission-group">
+                            <div class="permission-group-header">
+                                <span class="permission-icon edit-icon">✏️</span>
+                                <h4>Quyền chỉnh sửa ({{ edit_users|length }})</h4>
+                            </div>
+                            <div class="permission-group-items" id="editUsersList">
+                                {% for access in edit_users %}
+                                <span class="access-type-badge access-type-{{ access.type }} {% if loop.index > 6 %}hidden-item{% endif %}">
+                                    {% if access.type == 'user' %}👤
+                                    {% elif access.type == 'department' %}🏢
+                                    {% elif access.type == 'branch' %}🏬
+                                    {% elif access.type == 'role' %}👥
+                                    {% endif %}
+                                    {{ access.name }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% if edit_users|length > 6 %}
+                            <button class="btn-show-more" onclick="togglePermissionItems('editUsersList', this)">
+                                <i class="fas fa-chevron-down"></i> Xem thêm ({{ edit_users|length - 6 }})
+                            </button>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    {% if article.status.name == 'public' %}
+                        <p class="no-permissions">Tài liệu này được phép xem bởi tất cả mọi người</p>
+                    {% else %}
+                        <p class="no-permissions">Chỉ tác giả có thể xem tài liệu này</p>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="documents-section">
+            <div class="documents-section-header">
+                <h3>Danh sách tài liệu ({{ article.documents|length }} file)</h3>
+                {% if article.documents|length > 0 %}
+                <button class="btn-download-all" onclick="downloadAllFiles()">
+                    <i class="fas fa-download"></i> Tải tất cả
+                </button>
+                {% endif %}
+            </div>
+            <div class="documents-grid" id="documentsGrid">
+                {% for document in article.documents %}
+                <div class="document-card {% if loop.index > 6 %}hidden-document{% endif %}">
+                    <div class="document-icon">
+                        {% if document.type.lower() in ['jpg', 'jpeg', 'png', 'gif'] %}
+                            {% if document.cloudinary_public_id %}
+                                <img src="{{ document.get_display_url(width=150, height=150) }}" alt="{{ document.name }}" class="document-thumbnail">
+                            {% else %}
+                                📷
+                            {% endif %}
+                        {% elif document.type.lower() == 'pdf' %}
+                            📄
+                        {% elif document.type.lower() in ['doc', 'docx'] %}
+                            📝
+                        {% elif document.type.lower() in ['xls', 'xlsx'] %}
+                            📊
+                        {% elif document.type.lower() == 'zip' %}
+                            🗜️
+                        {% else %}
+                            📁
+                        {% endif %}
+                    </div>
+                    <div class="document-info">
+                        <h4>{{ document.original_name or document.name }}</h4>
+                        <p class="document-meta">
+                            <span class="file-type">{{ document.type.upper() }}</span> • 
+                            <span class="file-size">{{ document.size }} MB</span>
+                        </p>
+                        <div class="document-actions">
+                            {% if document.can_preview() %}
+                            <a href="{{ url_for('documents.preview_document', document_id=document.id) }}" class="btn btn-sm btn-success">Xem trước</a>
+                            {% endif %}
+                            <a href="{{ url_for('documents.download_document', document_id=document.id) }}" class="btn btn-sm btn-primary">Tải về</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% if article.documents|length > 6 %}
+            <button class="btn-show-more" onclick="toggleDocuments(this)">
+                <i class="fas fa-chevron-down"></i> Xem thêm ({{ article.documents|length - 6 }} file)
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/article_detail.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePermissionItems(listId, button) {
+    const list = document.getElementById(listId);
+    const hiddenItems = list.querySelectorAll('.hidden-item');
+    const icon = button.querySelector('i');
+    const isExpanded = list.classList.contains('expanded');
+    
+    if (isExpanded) {
+        // Thu gọn
+        list.classList.remove('expanded');
+        hiddenItems.forEach(item => {
+            item.style.display = 'none';
+        });
+        icon.className = 'fas fa-chevron-down';
+        const totalHidden = hiddenItems.length;
+        button.innerHTML = `<i class="fas fa-chevron-down"></i> Xem thêm (${totalHidden})`;
+    } else {
+        // Mở rộng
+        list.classList.add('expanded');
+        hiddenItems.forEach(item => {
+            item.style.display = 'inline-flex';
+        });
+        icon.className = 'fas fa-chevron-up';
+        button.innerHTML = '<i class="fas fa-chevron-up"></i> Thu gọn';
+    }
+}
+
+function toggleDocuments(button) {
+    const grid = document.getElementById('documentsGrid');
+    const hiddenDocs = grid.querySelectorAll('.hidden-document');
+    const icon = button.querySelector('i');
+    const isExpanded = grid.classList.contains('expanded');
+    
+    if (isExpanded) {
+        // Thu gọn
+        grid.classList.remove('expanded');
+        hiddenDocs.forEach(doc => {
+            doc.style.display = 'none';
+        });
+        icon.className = 'fas fa-chevron-down';
+        const totalHidden = hiddenDocs.length;
+        button.innerHTML = `<i class="fas fa-chevron-down"></i> Xem thêm (${totalHidden} file)`;
+        
+        // Scroll to documents section
+        document.querySelector('.documents-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+        // Mở rộng
+        grid.classList.add('expanded');
+        hiddenDocs.forEach(doc => {
+            doc.style.display = 'block';
+        });
+        icon.className = 'fas fa-chevron-up';
+        button.innerHTML = '<i class="fas fa-chevron-up"></i> Thu gọn';
+    }
+}
+
+function downloadAllFiles() {
+    // Lấy TẤT CẢ các link download, bao gồm cả những cái đang bị ẩn
+    const allDocumentCards = document.querySelectorAll('.document-card');
+    const downloadLinks = [];
+    
+    allDocumentCards.forEach(card => {
+        const downloadBtn = card.querySelector('.btn-primary');
+        if (downloadBtn) {
+            downloadLinks.push(downloadBtn);
+        }
+    });
+    
+    if (downloadLinks.length === 0) {
+        alert('Không có file nào để tải xuống!');
+        return;
+    }
+    
+    // Hiển thị thông báo
+    const notification = document.createElement('div');
+    notification.className = 'download-notification';
+    notification.innerHTML = `
+        <i class="fas fa-spinner fa-spin"></i>
+        <span>Đang chuẩn bị tải xuống ${downloadLinks.length} file...</span>
+    `;
+    document.body.appendChild(notification);
+    
+    // Tải từng file với delay để tránh bị block bởi browser
+    let downloaded = 0;
+    downloadLinks.forEach((link, index) => {
+        setTimeout(() => {
+            // Tạo một iframe ẩn để tải file
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = link.href;
+            document.body.appendChild(iframe);
+            
+            // Xóa iframe sau 2 giây
+            setTimeout(() => {
+                document.body.removeChild(iframe);
+            }, 2000);
+            
+            downloaded++;
+            
+            // Cập nhật thông báo
+            notification.innerHTML = `
+                <i class="fas fa-download"></i>
+                <span>Đang tải file ${downloaded}/${downloadLinks.length}...</span>
+            `;
+            
+            // Ẩn thông báo khi hoàn thành
+            if (downloaded === downloadLinks.length) {
+                notification.innerHTML = `
+                    <i class="fas fa-check-circle"></i>
+                    <span>Đã bắt đầu tải xuống ${downloadLinks.length} file!</span>
+                `;
+                notification.classList.add('success');
+                
+                setTimeout(() => {
+                    notification.classList.add('fade-out');
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 500);
+                }, 3000);
+            }
+        }, index * 300); // Delay 300ms giữa mỗi file
+    });
+}
+
+// Ẩn các items ban đầu
+document.addEventListener('DOMContentLoaded', function() {
+    const hiddenItems = document.querySelectorAll('.hidden-item');
+    hiddenItems.forEach(item => {
+        item.style.display = 'none';
+    });
+    
+    const hiddenDocs = document.querySelectorAll('.hidden-document');
+    hiddenDocs.forEach(doc => {
+        doc.style.display = 'none';
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

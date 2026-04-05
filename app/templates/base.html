@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Document Upload System{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="alternate icon" href="{{ url_for('favicon') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    {% block styles %}{% endblock %}
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-modern">
+            <div class="container">
+                <!-- Enhanced Brand/Logo -->
+                <a class="navbar-brand modern-brand" href="{{ url_for('documents.index') if current_user.is_authenticated else url_for('auth.login') }}">
+                    <div class="brand-container">
+                        <div class="brand-icon">
+                            <i class="fas fa-folder-open"></i>
+                        </div>
+                        <div class="brand-text">
+                            <span class="brand-title">DocManager</span>
+                            <span class="brand-subtitle">Hệ thống quản lý tài liệu</span>
+                        </div>
+                    </div>
+                </a>
+                
+                <!-- Enhanced Mobile toggle button -->
+                <button class="navbar-toggler modern-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <div class="toggler-bars">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </button>
+                
+                <!-- Enhanced Navigation items -->
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    {% if current_user.is_authenticated and not current_user.resetPassword %}
+                        <ul class="navbar-nav me-auto nav-modern">
+                            <li class="nav-item">
+                                <a class="nav-link nav-modern-link" href="{{ url_for('documents.index') }}">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-home"></i>
+                                    </div>
+                                    <span>Trang chủ</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-modern-link" href="{{ url_for('documents.upload') }}">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                    </div>
+                                    <span>Đăng tải</span>
+                                </a>
+                            </li>
+                            
+                            {% if current_user.is_admin() %}
+                                <li class="nav-item">
+                                    <a class="nav-link nav-modern-link" href="{{ url_for('documents.list') }}">
+                                        <div class="nav-icon">
+                                            <i class="fas fa-file-alt"></i>
+                                        </div>
+                                        <span>Quản lý tài liệu</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link nav-modern-link" href="{{ url_for('documents.trash') }}">
+                                        <div class="nav-icon">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </div>
+                                        <span>Tài liệu xóa</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item dropdown modern-dropdown">
+                                    <a class="nav-link dropdown-toggle nav-modern-link" href="#" role="button" data-bs-toggle="dropdown">
+                                        <div class="nav-icon">
+                                            <i class="fas fa-cogs"></i>
+                                        </div>
+                                        <span>Quản trị</span>
+                                    </a>
+                                    <ul class="dropdown-menu modern-dropdown-menu">
+                                        <li><a class="dropdown-item modern-dropdown-item" href="{{ url_for('admin.dashboard') }}">
+                                            <i class="fas fa-chart-line"></i> Dashboard
+                                        </a></li>
+                                        <li><a class="dropdown-item modern-dropdown-item" href="{{ url_for('admin.manage_users') }}">
+                                            <i class="fas fa-users"></i> Quản lý người dùng
+                                        </a></li>
+                                    </ul>
+                                </li>
+                            {% else %}
+                                <li class="nav-item">
+                                    <a class="nav-link nav-modern-link" href="{{ url_for('documents.list') }}">
+                                        <div class="nav-icon">
+                                            <i class="fas fa-list"></i>
+                                        </div>
+                                        <span>Danh sách tài liệu</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link nav-modern-link" href="{{ url_for('documents.trash') }}">
+                                        <div class="nav-icon">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </div>
+                                        <span>Tài liệu xóa</span>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                        
+                        <!-- Enhanced User menu -->
+                        <ul class="navbar-nav ms-auto nav-modern">
+                            <!-- Notification dropdown - Only show for regular users, not admins -->
+                            {% if not current_user.is_admin() %}
+                            <li class="nav-item dropdown notification-dropdown modern-notification-dropdown" id="notificationDropdown">
+                                <a class="nav-link dropdown-toggle notification-link modern-notification-link" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <div class="notification-container">
+                                        <div class="notification-icon modern-notification-icon">
+                                            <i class="fas fa-bell"></i>
+                                            <span class="notification-badge modern-notification-badge" id="notificationBadge" style="display: none;">0</span>
+                                        </div>
+                                    </div>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end notification-menu modern-notification-menu" id="notificationMenu" data-bs-auto-close="true">
+                                    <li class="dropdown-header modern-dropdown-header">
+                                        <div class="notification-header">
+                                            <h6 class="notification-title">
+                                                <i class="fas fa-bell"></i>
+                                                Thông báo
+                                            </h6>
+                                        </div>
+                                        <button class="btn btn-sm btn-outline-primary mark-all-read-btn" id="markAllReadBtn" style="display: none;">
+                                                <i class="fas fa-check-double"></i> Đánh dấu tất cả đã đọc
+                                        </button>
+                                    </li>
+                                    <li><hr class="dropdown-divider modern-divider"></li>
+                                    <!-- Notification Tabs -->
+                                    <li class="notification-tabs">
+                                        <div class="notification-tab-buttons">
+                                            <button class="notification-tab-btn active" data-tab="unread">
+                                                <i class="fas fa-envelope"></i> Chưa đọc
+                                                <span class="tab-count unread" id="unreadCount">0</span>
+                                            </button>
+                                            <button class="notification-tab-btn" data-tab="read">
+                                                <i class="fas fa-envelope-open"></i> Đã đọc
+                                                <span class="tab-count read" id="readCount">0</span>
+                                            </button>
+                                        </div>
+                                    </li>
+                                    <li><hr class="dropdown-divider modern-divider"></li>
+                                    <li class="notification-list-container" id="notificationList">
+                                        <div class="notification-empty">
+                                            <i class="fas fa-bell-slash"></i>
+                                            <p>Không có thông báo mới</p>
+                                        </div>
+                                    </li>
+                                    <li><hr class="dropdown-divider modern-divider"></li>
+                                    <li class="dropdown-footer">
+                                        <button type="button" class="dropdown-item view-all-notifications" id="viewAllNotificationsBtn">
+                                            <i class="fas fa-eye"></i> <span class="view-all-text">Xem tất cả thông báo</span>
+                                        </button>
+                                    </li>
+                                </ul>
+                            </li>
+                            {% endif %}
+
+                            <li class="nav-item dropdown user-dropdown modern-user-dropdown">
+                                <a class="nav-link dropdown-toggle user-link modern-user-link" href="#" role="button" data-bs-toggle="dropdown">
+                                    <div class="user-avatar-container">
+                                        <div class="user-avatar modern-avatar">
+                                            {% if current_user.avatarUrl %}
+                                                <img src="{{ current_user.avatarUrl }}" alt="Avatar" class="avatar-img">
+                                            {% else %}
+                                                <i class="fas fa-user"></i>
+                                            {% endif %}
+                                            {% if current_user.is_admin() %}
+                                                <span class="user-status admin-status"></span>
+                                            {% else %}
+                                                <span class="user-status user-status-dot"></span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="user-info modern-user-info">
+                                            <span class="user-name">{{ current_user.name or current_user.userName }}</span>
+                                            {% if current_user.is_admin() %}
+                                                <span class="admin-badge modern-admin-badge">
+                                                    <i class="fas fa-crown"></i> Admin
+                                                </span>
+                                            {% else %}
+                                                <span class="user-role">Người dùng</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end modern-user-dropdown-menu">
+                                    <li class="dropdown-header modern-dropdown-header">
+                                        <div class="user-details modern-user-details">
+                                            <div class="user-avatar-large">
+                                                {% if current_user.avatarUrl %}
+                                                    <img src="{{ current_user.avatarUrl }}" alt="Avatar" class="avatar-img">
+                                                {% else %}
+                                                    <i class="fas fa-user"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div class="user-text">
+                                                <strong>{{ current_user.name or current_user.userName }}</strong>
+                                                <small class="text-muted">{{ current_user.email or 'Chưa có email' }}</small>
+                                                {% if current_user.is_admin() %}
+                                                    <span class="admin-badge-small">
+                                                        <i class="fas fa-crown"></i> Quản trị viên
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li><hr class="dropdown-divider modern-divider"></li>
+                                    <li><a class="dropdown-item modern-dropdown-item" href="{{ url_for('auth.profile') }}">
+                                        <i class="fas fa-user-cog"></i> Quản lý thông tin
+                                    </a></li>
+                                    <li><hr class="dropdown-divider modern-divider"></li>
+                                    <li><a class="dropdown-item modern-dropdown-item text-danger logout-item" href="{{ url_for('auth.logout') }}">
+                                        <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                                    </a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    {% else %}
+                        <ul class="navbar-nav ms-auto nav-modern">
+                            <li class="nav-item">
+                                <a class="nav-link login-btn modern-login-btn" href="{{ url_for('auth.login') }}">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-sign-in-alt"></i>
+                                    </div>
+                                    <span>Đăng nhập</span>
+                                </a>
+                            </li>
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </nav>
+    </header>
+    
+    <main>
+        <!-- Flash messages - Modern notification system -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                    <!-- Store flash messages data for JavaScript -->
+                    <script type="application/json" id="flash-messages-data">
+                        [
+                            {% for category, message in messages %}
+                                {
+                                    "category": "{{ category }}",
+                                    "message": {{ message|tojson }}
+                                }{{ "," if not loop.last }}
+                            {% endfor %}
+                        ]
+                    </script>
+                {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+    
+    <footer class="modern-footer">
+        <div class="footer-wave">
+            <svg viewBox="0 0 1200 120" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,120 C150,80 350,40 600,60 C850,80 1050,120 1200,100 L1200,120 Z" fill="url(#footerGradient)"/>
+                <defs>
+                    <linearGradient id="footerGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:var(--primary-blue);stop-opacity:0.8" />
+                        <stop offset="50%" style="stop-color:var(--primary-blue-dark);stop-opacity:0.9" />
+                        <stop offset="100%" style="stop-color:var(--primary-blue);stop-opacity:0.8" />
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+        
+        <div class="footer-content-wrapper">
+            <div class="container">
+                <div class="footer-content">
+                    <!-- Company Section -->
+                    <div class="footer-section company-section">
+                        <div class="footer-brand">
+                            <div class="footer-brand-icon">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="footer-brand-text">
+                                <h4>HAMACO</h4>
+                                <span>Công ty Cổ phần Vật tư Hậu Giang</span>
+                            </div>
+                        </div>
+                        <p class="company-description">
+                            Được cổ phần hóa từ Công ty Vật tư Tổng hợp Hậu Giang. 
+                            Hoạt động từ năm 1976, chuyển đổi thành công ty cổ phần năm 2003.
+                        </p>
+                        <div class="company-stats">
+                            <div class="stat-item">
+                                <span class="stat-number">47+</span>
+                                <span class="stat-label">Năm kinh nghiệm</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">1000+</span>
+                                <span class="stat-label">Khách hàng tin tưởng</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contact Section -->
+                    <div class="footer-section contact-section">
+                        <h5><i class="fas fa-address-book"></i> Thông tin liên hệ</h5>
+                        <div class="contact-grid">
+                            <div class="contact-item">
+                                <div class="contact-icon">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div class="contact-details">
+                                    <label>Điện thoại</label>
+                                    <a href="tel:02923735345">0292 3735345</a>
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="contact-details">
+                                    <label>Email</label>
+                                    <a href="mailto:hamaco@hamaco.vn">hamaco@hamaco.vn</a>
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="contact-details">
+                                    <label>Địa chỉ</label>
+                                    <span>184 Trần Hưng Đạo, P. An Nghiệp<br>Q. Ninh Kiều, TP. Cần Thơ</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- System Section -->
+                    <div class="footer-section system-section">
+                        <h5><i class="fas fa-cogs"></i> Hệ thống quản lý</h5>
+                        <p class="system-description">
+                            Nền tảng quản lý tài liệu hiện đại với bảo mật cao và giao diện thân thiện
+                        </p>
+                        <div class="feature-highlights">
+                            <div class="feature-item">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Bảo mật cao</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-cloud"></i>
+                                <span>Lưu trữ đám mây</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-mobile-alt"></i>
+                                <span>Responsive</span>
+                            </div>
+                        </div>
+                        <div class="footer-nav-links">
+                            {% if current_user.is_authenticated %}
+                                <a href="{{ url_for('documents.upload') }}" class="footer-nav-link">
+                                    <i class="fas fa-upload"></i> Đăng tải
+                                </a>
+                                <a href="{{ url_for('documents.list') }}" class="footer-nav-link">
+                                    <i class="fas fa-list"></i> Danh sách
+                                </a>
+                                <a href="{{ url_for('auth.profile') }}" class="footer-nav-link">
+                                    <i class="fas fa-user"></i> Hồ sơ
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('auth.login') }}" class="footer-nav-link">
+                                    <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="footer-bottom">
+                    <div class="footer-bottom-content">
+                        <div class="copyright">
+                            <i class="fas fa-copyright"></i>
+                            <span>{{ current_year or 2024 }} HAMACO - Công ty Cổ phần Vật tư Hậu Giang</span>
+                        </div>
+                        <div class="footer-tech">
+                            <span>Powered by</span>
+                            <strong>DocManager System</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Scripts moved to external file: js/base.js -->
+    
+    <!-- Logout & UI scripts moved to external file: js/base.js -->
+    
+    <!-- Global Utilities -->
+    <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Notification code moved to external file: js/base.js -->
+    <script src="{{ url_for('static', filename='js/base.js') }}"></script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}Upload tài liệu - Document Upload{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/upload.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="upload-page">
+    <div class="upload-container">
+        <div class="upload-section">
+            <h2>📤 Đăng tải tài liệu</h2>
+            
+            <div class="upload-form">
+            <form action="{{ url_for('documents.upload') }}" method="post" enctype="multipart/form-data" id="uploadForm">
+                <div class="form-group">
+                    <label for="title">📖 Tiêu đề tài liệu <span class="required">*</span>:</label>
+                    <input type="text" id="title" name="title" required maxlength="150" placeholder="Nhập tiêu đề rõ ràng và dễ hiểu cho tài liệu...">
+                </div>
+                
+                <div class="form-group">
+                    <label for="files">📁 Chọn files để tải lên:</label>
+                    <div class="file-upload-container">
+                        <input type="file" id="files" name="files" multiple accept=".txt,.pdf,.png,.jpg,.jpeg,.gif,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.7z,.tar,.gz,.bz2,.mp4,.avi,.mov,.wmv,.flv,.webm,.mkv,.3gp" style="display: none;">
+                        <button type="button" class="btn btn-outline-primary" id="selectFilesBtn" onclick="selectFiles()">
+                            <i class="fas fa-plus"></i> Chọn file
+                        </button>
+                        <div class="file-info">
+                            <small><strong>📋 Các loại file được hỗ trợ:</strong></small>
+                            <div class="file-types">
+                                <span class="file-type-group">
+                                    <strong>📄 Văn bản:</strong> TXT, PDF, DOC, DOCX
+                                </span>
+                                <span class="file-type-group">
+                                    <strong>📊 Bảng tính:</strong> XLS, XLSX
+                                </span>
+                                <span class="file-type-group">
+                                    <strong>📑 Trình chiếu:</strong> PPT, PPTX
+                                </span>
+                                <span class="file-type-group">
+                                    <strong>🖼️ Hình ảnh:</strong> PNG, JPG, JPEG, GIF
+                                </span>
+                                <span class="file-type-group">
+                                    <strong>🗜️ File nén:</strong> ZIP, RAR, 7Z, TAR, GZ, BZ2
+                                </span>
+                                <span class="file-type-group">
+                                    <strong>🎬 Video:</strong> MP4, AVI, MOV, WMV, FLV, WEBM, MKV, 3GP
+                                </span>
+                            </div>
+                            <small><strong>📏 Kích thước tối đa:</strong> 100MB mỗi file</small>
+                        </div>
+                    </div>
+                    
+                    <!-- File Queue Display -->
+                    <div id="fileQueue" class="file-queue" style="display: none;">
+                        <h5><i class="fas fa-list"></i> Danh sách file đã chọn:</h5>
+                        <div class="file-queue-summary" id="fileQueueSummary"></div>
+                        <div id="fileList" class="file-list"></div>
+                        <div class="file-queue-actions">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectFiles()">
+                                <i class="fas fa-plus"></i> Thêm file
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="clearAllFiles()">
+                                <i class="fas fa-trash"></i> Xóa tất cả
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">📝 Mô tả tài liệu:</label>
+                    <textarea id="description" name="description" rows="4" maxlength="500" placeholder="Nhập mô tả chi tiết cho tài liệu (tùy chọn)..."></textarea>
+                </div>
+                
+                <div class="permissions-section">
+                    <h3><i class="fas fa-shield-alt"></i> Phân quyền truy cập</h3>
+                    
+                    <div class="permissions-note">
+                        <p><i class="fas fa-info-circle"></i> <strong>Lưu ý:</strong></p>
+                        <ul>
+                            <li>Nếu không chọn gì, chỉ bạn mới có thể xem tài liệu này</li>
+                            <li>Bạn có thể chọn một hoặc nhiều trong các mục bên dưới</li>
+                            <li>Không bắt buộc phải chọn tất cả - chọn theo nhu cầu của bạn</li>
+                            <li><strong>Hoặc:</strong> Dùng "Chia sẻ tất cả" để công khai cho toàn bộ hệ thống</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Share All Option -->
+                    <div class="share-all-section">
+                        <div class="share-all-container">
+                            <div class="share-all-header">
+                                <h4><i class="fas fa-globe"></i> Chia sẻ công khai</h4>
+                                <p>Chia sẻ tài liệu cho tất cả chi nhánh trong hệ thống</p>
+                            </div>
+                            <button type="button" class="btn btn-share-all" onclick="toggleShareAll()" id="shareAllBtn">
+                                <i class="fas fa-share-alt"></i> Chia sẻ tất cả
+                            </button>
+                        </div>
+                        <div class="share-all-status" id="shareAllStatus" style="display: none;">
+                            <i class="fas fa-check-circle"></i>
+                            <strong>Đã bật chia sẻ tất cả!</strong> Tài liệu sẽ được chia sẻ cho tất cả chi nhánh.
+                        </div>
+                    </div>
+                    
+                    <!-- Selection Summary -->
+                    <div id="selectionSummary" class="selection-summary" style="display: none;"></div>
+                    
+                    <!-- Permission Groups Container -->
+                    <div id="permissionGroupsContainer">
+                    <div class="permission-group">
+                        <div class="permission-group-header">
+                            <h4><i class="fas fa-users"></i> Người dùng cụ thể:</h4>
+                            <div class="permission-controls">
+                                <input type="text" class="search-box" id="searchUsers" placeholder="🔍 Tìm kiếm người dùng..." oninput="searchUsers()" onkeyup="searchUsers()">
+                                <button type="button" class="btn" onclick="selectAllUsers(true)">Chọn tất cả</button>
+                                <button type="button" class="btn" onclick="selectAllUsers(false)">Bỏ chọn tất cả</button>
+                            </div>
+                        </div>
+                        <div class="permission-table">
+                            <div id="usersTableContainer">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Chọn</th>
+                                            <th>Tên người dùng</th>
+                                            <th>Email</th>
+                                            <th>Phòng ban</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody">
+                                        {% for user in users %}
+                                        <tr>
+                                            <td>
+                                                <input type="checkbox" name="access_users[]" value="{{ user.id }}" id="user_{{ user.id }}" class="permission-checkbox">
+                                            </td>
+                                            <td>
+                                                <label for="user_{{ user.id }}">{{ user.name or user.userName }}</label>
+                                            </td>
+                                            <td>{{ user.email or 'N/A' }}</td>
+                                            <td>{{ user.department.name if user.department else 'N/A' }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% if total_users > 5 %}
+                            <div class="pagination-container" id="usersPagination">
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadUsersPage('first')" id="usersFirstBtn">❮❮ Đầu</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadUsersPage('prev')" id="usersPrevBtn">❮ Trước</button>
+                                <span id="usersPageInfo" class="page-info">Trang 1 / {{ ((total_users + 4) // 5) }}</span>
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadUsersPage('next')" id="usersNextBtn">Sau ❯</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadUsersPage('last')" id="usersLastBtn">Cuối ❯❯</button>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="permission-group">
+                        <div class="permission-group-header">
+                            <h4><i class="fas fa-building"></i> Phòng ban:</h4>
+                            <div class="permission-controls">
+                                <input type="text" class="search-box" id="searchDepartments" placeholder="🔍 Tìm kiếm phòng ban..." oninput="searchDepartments()" onkeyup="searchDepartments()">
+                                <button type="button" class="btn" onclick="selectAllDepartments(true)">Chọn tất cả</button>
+                                <button type="button" class="btn" onclick="selectAllDepartments(false)">Bỏ chọn tất cả</button>
+                            </div>
+                        </div>
+                        <div class="permission-table">
+                            <div id="departmentsTableContainer">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Chọn</th>
+                                            <th>Tên phòng ban</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="departmentsTableBody">
+                                        {% for dept in departments %}
+                                        <tr>
+                                            <td>
+                                                <input type="checkbox" name="access_departments[]" value="{{ dept.id }}" id="dept_{{ dept.id }}" class="permission-checkbox">
+                                            </td>
+                                            <td>
+                                                <label for="dept_{{ dept.id }}">{{ dept.name }}</label>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% if total_departments > 5 %}
+                            <div class="pagination-container" id="departmentsPagination">
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadDepartmentsPage('first')" id="departmentsFirstBtn">❮❮ Đầu</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadDepartmentsPage('prev')" id="departmentsPrevBtn">❮ Trước</button>
+                                <span id="departmentsPageInfo" class="page-info">Trang 1 / {{ ((total_departments + 4) // 5) }}</span>
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadDepartmentsPage('next')" id="departmentsNextBtn">Sau ❯</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadDepartmentsPage('last')" id="departmentsLastBtn">Cuối ❯❯</button>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="permission-group">
+                        <div class="permission-group-header">
+                            <h4><i class="fas fa-map-marker-alt"></i> Chi nhánh:</h4>
+                            <div class="permission-controls">
+                                <input type="text" class="search-box" id="searchBranches" placeholder="🔍 Tìm kiếm chi nhánh..." oninput="searchBranches()" onkeyup="searchBranches()">
+                                <button type="button" class="btn" onclick="selectAllBranches(true)">Chọn tất cả</button>
+                                <button type="button" class="btn" onclick="selectAllBranches(false)">Bỏ chọn tất cả</button>
+                            </div>
+                        </div>
+                        <div class="permission-table">
+                            <div id="branchesTableContainer">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Chọn</th>
+                                            <th>Tên chi nhánh</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="branchesTableBody">
+                                        {% for branch in branches %}
+                                        <tr>
+                                            <td>
+                                                <input type="checkbox" name="access_branches[]" value="{{ branch.id }}" id="branch_{{ branch.id }}" class="permission-checkbox">
+                                            </td>
+                                            <td>
+                                                <label for="branch_{{ branch.id }}">{{ branch.name }}</label>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% if total_branches > 5 %}
+                            <div class="pagination-container" id="branchesPagination">
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadBranchesPage('first')" id="branchesFirstBtn">❮❮ Đầu</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadBranchesPage('prev')" id="branchesPrevBtn">❮ Trước</button>
+                                <span id="branchesPageInfo" class="page-info">Trang 1 / {{ ((total_branches + 4) // 5) }}</span>
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadBranchesPage('next')" id="branchesNextBtn">Sau ❯</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadBranchesPage('last')" id="branchesLastBtn">Cuối ❯❯</button>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="permission-group">
+                        <div class="permission-group-header">
+                            <h4><i class="fas fa-user-tag"></i> Vai trò:</h4>
+                            <div class="permission-controls">
+                                <input type="text" class="search-box" id="searchRoles" placeholder="🔍 Tìm kiếm vai trò..." oninput="searchRoles()" onkeyup="searchRoles()">
+                                <button type="button" class="btn" onclick="selectAllRoles(true)">Chọn tất cả</button>
+                                <button type="button" class="btn" onclick="selectAllRoles(false)">Bỏ chọn tất cả</button>
+                            </div>
+                        </div>
+                        <div class="permission-table">
+                            <div id="rolesTableContainer">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Chọn</th>
+                                            <th>Tên vai trò</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rolesTableBody">
+                                        {% for role in roles %}
+                                        {% if role.name.lower() != 'admin' %}
+                                        <tr>
+                                            <td>
+                                                <input type="checkbox" name="access_roles[]" value="{{ role.id }}" id="role_{{ role.id }}" class="permission-checkbox">
+                                            </td>
+                                            <td>
+                                                <label for="role_{{ role.id }}">{{ role.name }}</label>
+                                            </td>
+                                        </tr>
+                                        {% endif %}
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% if total_roles > 5 %}
+                            <div class="pagination-container" id="rolesPagination">
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadRolesPage('first')" id="rolesFirstBtn">❮❮ Đầu</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadRolesPage('prev')" id="rolesPrevBtn">❮ Trước</button>
+                                <span id="rolesPageInfo" class="page-info">Trang 1 / {{ ((total_roles + 4) // 5) }}</span>
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadRolesPage('next')" id="rolesNextBtn">Sau ❯</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="loadRolesPage('last')" id="rolesLastBtn">Cuối ❯❯</button>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    </div> <!-- End permissionGroupsContainer -->
+                
+                <div class="permissions-summary">
+                    <div id="permissionsSummary" class="alert alert-info" style="display: none;">
+                        <strong>Tóm tắt quyền:</strong> <span id="summaryText"></span>
+                    </div>
+                </div>
+                
+                <!-- Hidden inputs for share all status -->
+                <input type="hidden" id="shareAllEnabled" name="share_all_enabled" value="false">
+                
+                <div class="form-actions">
+                    <div class="buttons-container">
+                        <button type="button" class="btn-custom btn-upload" id="submitBtn" onclick="triggerUpload()">
+                            <div class="btn-content">
+                                <div class="btn-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 2L12 15M12 2L8 6M12 2L16 6M3 15L3 18C3 19.1046 3.89543 20 5 20L19 20C20.1046 20 21 19.1046 21 18L21 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                                <div class="btn-text-container">
+                                    <span class="btn-main-text" id="btnText">Đăng tải tài liệu</span>
+                                    <span class="btn-sub-text">Tải lên và chia sẻ</span>
+                                </div>
+                            </div>
+                            <div class="btn-spinner" id="spinner" style="display: none;">
+                                <div class="spinner"></div>
+                            </div>
+                            <div class="btn-ripple"></div>
+                        </button>
+                        
+                        <button type="button" class="btn-custom btn-reset" onclick="resetForm()">
+                            <div class="btn-content">
+                                <div class="btn-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C9.61305 21 7.5 19.8621 6.14935 18.1115" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                        <path d="M7 16L3 12L7 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                                <div class="btn-text-container">
+                                    <span class="btn-main-text">Làm mới</span>
+                                    <span class="btn-sub-text">Xóa tất cả dữ liệu</span>
+                                </div>
+                            </div>
+                            <div class="btn-ripple"></div>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

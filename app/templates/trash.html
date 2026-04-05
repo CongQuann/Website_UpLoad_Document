@@ -1,0 +1,486 @@
+{% extends "base.html" %}
+
+{% block title %}Thùng rác - Document Upload{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/trash.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/trash.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="trash-container">
+    <div class="header-section">
+        <h2><i class="fas fa-trash-alt"></i> Thùng rác</h2>
+        <p class="description">Các bài viết đã xóa sẽ được lưu tại đây và tự động xóa vĩnh viễn sau 7 ngày.</p>
+        {% if current_user.is_admin() %}
+        <div class="auto-cleanup-info">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <strong>Tự động dọn dẹp:</strong> Hệ thống sẽ tự động xóa vĩnh viễn các bài viết đã ở trong thùng rác quá 7 ngày vào lúc 2:00 AM hàng ngày.
+                <br>
+                <small><i class="fas fa-clock"></i> Lần chạy tiếp theo: Hàng ngày lúc 2:00 AM</small>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="actions">
+        <a href="{{ url_for('documents.list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Quay lại danh sách
+        </a>
+        {% if current_user.is_admin() %}
+        <a href="{{ url_for('documents.cleanup_expired') }}" class="btn btn-warning" 
+           onclick="return confirm('Bạn có chắc muốn dọn dẹp tất cả tài liệu quá hạn không?')">
+            <i class="fas fa-broom"></i> Dọn dẹp tự động
+        </a>
+        {% endif %}
+    </div>
+    
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+        <!-- Results Count -->
+        {% if search_query or author_filter or status_filter %}
+        <div class="search-results-info mb-3">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                Đã tìm thấy <strong>{{ pagination.total }}</strong> kết quả
+                {% if search_query %}cho "{{ search_query }}"{% endif %}
+                {% if author_filter %}của tác giả "{{ author_filter }}"{% endif %}
+                {% if status_filter %}với trạng thái "{% if status_filter == 'active' %}còn thời gian{% else %}hết hạn{% endif %}"{% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="search-row">
+            <div class="search-group">
+                <div class="search-input-wrapper">
+                    <div class="search-input-group">
+                        <input type="text" id="trashSearchInput" 
+                               placeholder="🔍 Tìm kiếm theo tiêu đề, mô tả..." 
+                               class="search-input"
+                               autocomplete="off"
+                               value="{{ search_query if search_query else '' }}">
+                        <button type="button" id="trashSearchBtn" class="btn-primary" title="Tìm kiếm">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <button type="button" id="clearTrashSearchBtn" class="clear-btn" title="Xóa tìm kiếm">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Search Suggestions Dropdown -->
+                    <div class="search-suggestions" id="trashSearchSuggestions" style="display: none;">
+                        <div class="suggestions-header">
+                            <i class="fas fa-lightbulb"></i> Gợi ý tìm kiếm trong thùng rác
+                            <small style="font-weight: normal; margin-left: 10px; opacity: 0.8;">(Click vào tiêu đề để chọn)</small>
+                        </div>
+                        <div class="suggestions-list" id="trashSuggestionsList">
+                            <!-- Suggestions will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="filter-row">
+            <div class="filter-group">
+                <select id="authorFilter" class="filter-select">
+                    <option value="">-- Tất cả tác giả --</option>
+                    {% for author in all_authors %}
+                        {% set author_name = author.name or author.userName %}
+                        <option value="{{ author_name }}" {% if author_filter == author_name %}selected{% endif %}>{{ author_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <select id="statusFilter" class="filter-select">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Còn thời gian</option>
+                    <option value="expired" {% if status_filter == 'expired' %}selected{% endif %}>Hết hạn</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <button type="button" id="clearFilters" class="btn btn-outline">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Xóa bộ lọc
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    {% if articles %}
+        <!-- Mobile Cards View -->
+        <div class="trash-mobile-cards">
+            {% for article in articles %}
+            <div class="mobile-trash-card {% if article.is_permanently_deleted() %}expired-card{% endif %}">
+                <div class="mobile-card-header">
+                    <h3 class="mobile-article-title">{{ article.title }}</h3>
+                    <div class="mobile-article-meta">
+                        <span class="mobile-meta-item">
+                            <i class="fas fa-user"></i> {{ article.author.name or article.author.userName }}
+                        </span>
+                        <span class="mobile-meta-item">
+                            <i class="fas fa-calendar"></i> 
+                            {% if article.DateOfDeleted %}
+                                {{ article.DateOfDeleted|vn_date }}
+                            {% else %}
+                                <span class="text-muted">Không xác định</span>
+                            {% endif %}
+                        </span>
+                        <span class="mobile-meta-item">
+                            {% set days_left = article.days_until_permanent_deletion() %}
+                            {% if days_left is not none %}
+                                {% if days_left > 0 %}
+                                    <span class="badge badge-warning">
+                                        <i class="fas fa-hourglass-half"></i> {{ days_left }} ngày
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-danger">
+                                        <i class="fas fa-exclamation-triangle"></i> Hết hạn
+                                    </span>
+                                {% endif %}
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                {% if article.describeArticle %}
+                <div class="mobile-article-description">{{ article.describeArticle[:150]|trim }}{% if article.describeArticle|length > 150 %}...{% endif %}</div>
+                {% endif %}
+                
+                {% if article.documents %}
+                <div class="mobile-documents-list" data-article-id="{{ article.id }}">
+                    <div class="mobile-documents-header">
+                        <i class="fas fa-paperclip"></i>
+                        <span>{{ article.documents | length }} file đính kèm</span>
+                    </div>
+                    <div class="mobile-documents-container">
+                        {% for document in article.documents %}
+                        <div class="mobile-document-item {% if loop.index > 3 %}mobile-document-hidden{% endif %}">
+                            <a href="{{ url_for('documents.download_document', document_id=document.id) }}" 
+                               class="mobile-document-link"
+                               download>
+                                {% set ext = document.name.split('.')[-1].lower() if '.' in document.name else 'file' %}
+                                {% if ext == 'pdf' %}
+                                    <i class="fas fa-file-pdf"></i>
+                                {% elif ext in ['doc', 'docx'] %}
+                                    <i class="fas fa-file-word"></i>
+                                {% elif ext in ['xls', 'xlsx'] %}
+                                    <i class="fas fa-file-excel"></i>
+                                {% elif ext in ['jpg', 'jpeg', 'png', 'gif'] %}
+                                    <i class="fas fa-file-image"></i>
+                                {% elif ext == 'zip' %}
+                                    <i class="fas fa-file-archive"></i>
+                                {% else %}
+                                    <i class="fas fa-file"></i>
+                                {% endif %}
+                                <span class="mobile-document-name">{{ document.name }}</span>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if article.documents | length > 3 %}
+                    <button class="mobile-documents-toggle-btn" 
+                            data-article-id="{{ article.id }}"
+                            onclick="toggleTrashDocumentsList(this)">
+                        <i class="fas fa-chevron-down"></i>
+                        <span class="toggle-text">Xem thêm {{ article.documents | length - 3 }} file</span>
+                    </button>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if current_user.id == article.author_id or current_user.is_admin() %}
+                <div class="mobile-card-actions">
+                    {% if not article.is_permanently_deleted() %}
+                    <button type="button" class="btn btn-sm btn-success mobile-action-btn restore-btn" 
+                            data-article-id="{{ article.id }}"
+                            data-article-title="{{ article.title }}">
+                        <i class="fas fa-undo"></i> <span class="btn-text">Khôi phục</span>
+                    </button>
+                    {% endif %}
+                    <button type="button" class="btn btn-sm btn-danger mobile-action-btn delete-btn" 
+                            data-article-id="{{ article.id }}"
+                            data-article-title="{{ article.title }}">
+                        <i class="fas fa-trash-alt"></i> <span class="btn-text">Xóa vĩnh viễn</span>
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Desktop Table View -->
+        <div class="articles-table">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-file-alt"></i> Tiêu đề & Mô tả</th>
+                        <th><i class="fas fa-paperclip"></i> Files đính kèm</th>
+                        <th><i class="fas fa-user"></i> Tác giả</th>
+                        <th><i class="fas fa-calendar-times"></i> Ngày xóa</th>
+                        <th><i class="fas fa-clock"></i> Thời gian còn lại</th>
+                        <th><i class="fas fa-cogs"></i> Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for article in articles %}
+                    <tr class="article-row {% if article.is_permanently_deleted() %}expired{% endif %}">
+                        <td class="article-info">
+                            <div class="article-title">
+                                <strong>{{ article.title }}</strong>
+                            </div>
+                            {% if article.describeArticle %}
+                            <div class="article-description"><small class="text-muted">{{ article.describeArticle[:100]|trim }}{% if article.describeArticle|length > 100 %}...{% endif %}</small></div>
+                            {% endif %}
+                            <div class="article-badges mt-2">
+                                <span class="badge badge-deleted">
+                                    <i class="fas fa-trash"></i> Đã xóa
+                                </span>
+                            </div>
+                        </td>
+                        <td class="files-info">
+                            {% if article.documents %}
+                                <div class="desktop-documents-list" data-article-id="{{ article.id }}">
+                                    <div class="desktop-files-header">
+                                        <i class="fas fa-paperclip"></i>
+                                        <strong>{{ article.documents|length }}</strong> 
+                                        {% if article.documents|length == 1 %}file{% else %}files{% endif %}
+                                    </div>
+                                    <div class="desktop-documents-container">
+                                        {% for document in article.documents %}
+                                        <div class="desktop-document-item {% if loop.index > 2 %}desktop-document-hidden{% endif %}">
+                                            <a href="{{ url_for('documents.download_document', document_id=document.id) }}" 
+                                               class="desktop-document-link"
+                                               download
+                                               title="{{ document.name }}">
+                                                {% set ext = document.name.split('.')[-1].lower() if '.' in document.name else 'file' %}
+                                                {% if ext == 'pdf' %}
+                                                    <i class="fas fa-file-pdf"></i>
+                                                {% elif ext in ['doc', 'docx'] %}
+                                                    <i class="fas fa-file-word"></i>
+                                                {% elif ext in ['xls', 'xlsx'] %}
+                                                    <i class="fas fa-file-excel"></i>
+                                                {% elif ext in ['jpg', 'jpeg', 'png', 'gif'] %}
+                                                    <i class="fas fa-file-image"></i>
+                                                {% elif ext == 'zip' %}
+                                                    <i class="fas fa-file-archive"></i>
+                                                {% else %}
+                                                    <i class="fas fa-file"></i>
+                                                {% endif %}
+                                                <span class="desktop-document-name">{{ document.name }}</span>
+                                            </a>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% if article.documents | length > 2 %}
+                                    <button class="desktop-documents-toggle-btn" 
+                                            data-article-id="{{ article.id }}"
+                                            onclick="toggleDesktopTrashDocumentsList(this)">
+                                        <i class="fas fa-chevron-down"></i>
+                                        <span class="toggle-text">+{{ article.documents | length - 2 }}</span>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <div class="files-count text-muted">
+                                    <i class="fas fa-paperclip"></i> 0 files
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td class="author-info">
+                            <div class="author-name">
+                                <i class="fas fa-user"></i> {{ article.author.name or article.author.userName }}
+                            </div>
+                        </td>
+                        <td class="delete-date">
+                            <div class="date">
+                                <i class="fas fa-calendar"></i>
+                                {% if article.DateOfDeleted %}
+                                    {{ article.DateOfDeleted|vn_date }}
+                                {% else %}
+                                    <span class="text-muted">Không xác định</span>
+                                {% endif %}
+                            </div>
+                            <div class="time">
+                                {% if article.DateOfDeleted %}
+                                    <small class="text-muted">{{ article.DateOfDeleted|vn_time }}</small>
+                                {% else %}
+                                    <small class="text-muted">--:--</small>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="time-remaining">
+                            {% set days_left = article.days_until_permanent_deletion() %}
+                            {% if days_left is not none %}
+                                {% if days_left > 0 %}
+                                    <span class="badge badge-warning">
+                                        <i class="fas fa-hourglass-half"></i> {{ days_left }} ngày
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-danger">
+                                        <i class="fas fa-exclamation-triangle"></i> Hết hạn
+                                    </span>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                        <td class="actions-cell">
+                            {% if current_user.id == article.author_id or current_user.is_admin() %}
+                                <div class="action-buttons">
+                                    {% if not article.is_permanently_deleted() %}
+                                    <button type="button" class="btn btn-sm btn-success restore-btn" 
+                                            data-article-id="{{ article.id }}"
+                                            data-article-title="{{ article.title }}"
+                                            title="Khôi phục bài viết">
+                                        <i class="fas fa-undo"></i> Khôi phục
+                                    </button>
+                                    {% endif %}
+                                    <button type="button" class="btn btn-sm btn-danger delete-btn" 
+                                            data-article-id="{{ article.id }}"
+                                            data-article-title="{{ article.title }}"
+                                            title="Xóa vĩnh viễn">
+                                        <i class="fas fa-trash-alt"></i> Xóa vĩnh viễn
+                                    </button>
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination Controls -->
+        {% if pagination.pages > 1 %}
+        <div class="pagination-wrapper mt-4">
+            <nav aria-label="Trash pagination">
+                <ul class="pagination justify-content-center">
+                    <!-- Previous Page -->
+                    {% if pagination.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('documents.trash', 
+                                page=pagination.prev_num,
+                                search=search_query if search_query else '',
+                                author=author_filter if author_filter else '',
+                                status=status_filter if status_filter else '') }}" 
+                                aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                                <span class="sr-only">Trang trước</span>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link" aria-hidden="true">&laquo;</span>
+                        </li>
+                    {% endif %}
+                    
+                    <!-- Page Numbers -->
+                    {% set start_page = [pagination.page - 2, 1] | max %}
+                    {% set end_page = [pagination.page + 2, pagination.pages] | min %}
+                    
+                    {% if start_page > 1 %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('documents.trash', 
+                                page=1,
+                                search=search_query if search_query else '',
+                                author=author_filter if author_filter else '',
+                                status=status_filter if status_filter else '') }}">1</a>
+                        </li>
+                        {% if start_page > 2 %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                    
+                    {% for page_num in range(start_page, end_page + 1) %}
+                        {% if page_num == pagination.page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('documents.trash', 
+                                    page=page_num,
+                                    search=search_query if search_query else '',
+                                    author=author_filter if author_filter else '',
+                                    status=status_filter if status_filter else '') }}">{{ page_num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if end_page < pagination.pages %}
+                        {% if end_page < pagination.pages - 1 %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        {% endif %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('documents.trash', 
+                                page=pagination.pages,
+                                search=search_query if search_query else '',
+                                author=author_filter if author_filter else '',
+                                status=status_filter if status_filter else '') }}">{{ pagination.pages }}</a>
+                        </li>
+                    {% endif %}
+                    
+                    <!-- Next Page -->
+                    {% if pagination.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('documents.trash', 
+                                page=pagination.next_num,
+                                search=search_query if search_query else '',
+                                author=author_filter if author_filter else '',
+                                status=status_filter if status_filter else '') }}" 
+                                aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                                <span class="sr-only">Trang sau</span>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link" aria-hidden="true">&raquo;</span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            
+            <!-- Pagination Info -->
+            <div class="pagination-info">
+                <small>
+                    Hiển thị {{ (pagination.page - 1) * pagination.per_page + 1 }} - 
+                    {{ pagination.page * pagination.per_page if pagination.page * pagination.per_page <= pagination.total else pagination.total }} 
+                    trong tổng số {{ pagination.total }} bài viết
+                </small>
+            </div>
+        </div>
+        {% endif %}
+    {% else %}
+        <div class="no-articles">
+            <div class="empty-state">
+                <i class="fas fa-trash-alt empty-icon"></i>
+                <h3>Thùng rác trống</h3>
+                <p>Không có bài viết nào trong thùng rác.</p>
+                <a href="{{ url_for('documents.list') }}" class="btn btn-primary">
+                    <i class="fas fa-arrow-left"></i> Quay lại danh sách tài liệu
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Hidden forms for actions -->
+<form id="restoreForm" method="POST" style="display: none;">
+</form>
+
+<form id="deleteForm" method="POST" style="display: none;">
+</form>
+
+{% endblock %}

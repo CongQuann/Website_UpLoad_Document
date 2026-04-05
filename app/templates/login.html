@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng nhập - Document Upload{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <!-- Background Shapes -->
+    <div class="login-background">
+        <div class="bg-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+        </div>
+    </div>
+
+    <!-- Login Content -->
+    <div class="login-content">
+        <div class="login-wrapper">
+            <!-- Login Header -->
+            <div class="login-header">
+                <div class="login-icon">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <h1 class="login-title">Chào mừng trở lại</h1>
+                <p class="login-subtitle">Đăng nhập để tiếp tục sử dụng hệ thống</p>
+            </div>
+
+            <!-- Login Form -->
+            <div class="login-form">
+                <form method="POST" class="modern-form">
+                    <div class="form-group">
+                        <div class="input-wrapper">
+                            <input type="text" id="username" name="username" required class="form-input" placeholder=" ">
+                            <label for="username" class="form-label">Tên đăng nhập</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="input-wrapper">
+                            <input type="password" id="password" name="password" required class="form-input" placeholder=" ">
+                            <label for="password" class="form-label">Mật khẩu</label>
+                            <button type="button" class="password-toggle" onclick="togglePassword()">
+                                <i class="fas fa-eye" id="password-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-options">
+                        <div class="remember-me">
+                            <input type="checkbox" id="remember" name="remember" class="checkbox-input">
+                            <label for="remember" class="checkbox-label">Ghi nhớ đăng nhập</label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-login">
+                        <span class="btn-text">Đăng nhập</span>
+                        <div class="btn-icon">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Login Footer -->
+            <div class="login-footer">
+                <div class="help-text">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Cần hỗ trợ? Liên hệ quản trị viên để tạo tài khoản</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword() {
+    const passwordInput = document.getElementById('password');
+    const passwordIcon = document.getElementById('password-icon');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        passwordIcon.classList.remove('fa-eye');
+        passwordIcon.classList.add('fa-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        passwordIcon.classList.remove('fa-eye-slash');
+        passwordIcon.classList.add('fa-eye');
+    }
+}
+
+// Form animation effects
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('.form-input');
+    
+    inputs.forEach(input => {
+        // Function to check if input should be in focused state
+        function checkInputState() {
+            const wrapper = input.parentElement;
+            const hasText = input.value !== '';
+            
+            if (hasText || input === document.activeElement) {
+                wrapper.classList.add('focused');
+            } else {
+                wrapper.classList.remove('focused');
+            }
+        }
+        
+        // Focus and blur effects
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('focused');
+        });
+        
+        input.addEventListener('blur', function() {
+            checkInputState();
+        });
+        
+        // Input event to handle when user types
+        input.addEventListener('input', function() {
+            checkInputState();
+        });
+        
+        // Check initial state
+        checkInputState();
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Xem trước: {{ document.original_name }} - Document Upload{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/preview.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container preview-page-container" data-document-type="{{ document.type }}" data-document-id="{{ document.id }}" data-document-name="{{ document.original_name }}">
+    <div class="preview-header">
+        <h2>Xem trước tài liệu</h2>
+        <div class="document-info">
+            <p><strong>Tiêu đề:</strong> {{ article.title }}</p>
+            <p><strong>Tên file:</strong> {{ document.original_name or document.name }}</p>
+            <p><strong>Loại:</strong> {{ document.type.upper() }}</p>
+            <p><strong>Kích thước:</strong> {{ document.size }} MB</p>
+            {% if article.describeArticle %}
+            <p><strong>Mô tả:</strong> {{ article.describeArticle|trim }}</p>
+            {% endif %}
+            <p><strong>Tác giả:</strong> {{ article.author.name or article.author.userName }}</p>
+            <p><strong>Ngày tạo:</strong> {{ article.DateOfPosting|vn_datetime }}</p>
+        </div>
+        
+        <div class="preview-actions">
+            <a href="{{ url_for('documents.download_document', document_id=document.id) }}" class="btn btn-primary">Tải xuống</a>
+            <a href="{{ url_for('documents.list') }}" class="btn btn-secondary">Quay lại</a>
+        </div>
+    </div>
+    
+    <div class="preview-content" id="previewContent">
+        <div class="loading">Đang tải...</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/preview.js') }}"></script>
+{% endblock %}

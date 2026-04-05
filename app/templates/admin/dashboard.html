@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Quản trị hệ thống{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-dashboard.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/admin-dashboard.js') }}?v=2025100604"></script>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="dashboard-container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div class="header-content">
+                <div class="header-text">
+                    <h1><i class="fas fa-chart-line"></i> Admin Dashboard</h1>
+                    <p class="subtitle">Tổng quan hệ thống quản lý tài liệu</p>
+                </div>
+                <div class="header-actions">
+                    <div class="current-time" id="currentTime"></div>
+                    <a href="{{ url_for('admin.manage_users') }}" class="btn btn-primary">
+                        <i class="fas fa-users"></i> Quản lý người dùng
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card total-users">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="dashboard-stat-number">{{ total_users }}</div>
+                    <div class="stat-label">Tổng người dùng</div>
+                </div>
+            </div>
+
+            <div class="stat-card total-documents">
+                <div class="stat-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="dashboard-stat-number">{{ total_documents }}</div>
+                    <div class="stat-label">Tổng tài liệu</div>
+                </div>
+            </div>
+
+            <div class="stat-card total-articles">
+                <div class="stat-icon">
+                    <i class="fas fa-newspaper"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="dashboard-stat-number">{{ total_articles }}</div>
+                    <div class="stat-label">Tổng bài viết</div>
+                </div>
+            </div>
+
+            <div class="stat-card storage-usage">
+                <div class="stat-icon">
+                    <i class="fas fa-hdd"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="dashboard-stat-number">{{ total_size_formatted }}</div>
+                    <div class="stat-label">Tổng dung lượng</div>
+                    <button class="btn btn-sm btn-outline" onclick="updateStorageStats()" title="Cập nhật dung lượng" style="margin-top: 10px; font-size: 0.75rem; padding: 4px 8px;">
+                        <i class="fas fa-sync-alt"></i> Cập nhật
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Analytics Section -->
+        <div class="charts-section">
+            <div class="chart-row">
+                <!-- Department Statistics -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-building"></i> Thống kê theo phòng ban</h3>
+                        <div class="chart-actions">
+                            <button class="btn btn-sm btn-outline" onclick="refreshDepartmentChart()">
+                                <i class="fas fa-sync-alt"></i> Làm mới
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="departmentChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="chart-footer">
+                        <div class="chart-legend">
+                            {% for dept_name, user_count in dept_stats %}
+                            <div class="legend-item">
+                                {% if loop.index == 1 %}
+                                    <div class="legend-color" style="background-color: #1e40af"></div>
+                                {% elif loop.index == 2 %}
+                                    <div class="legend-color" style="background-color: #3b82f6"></div>
+                                {% elif loop.index == 3 %}
+                                    <div class="legend-color" style="background-color: #60a5fa"></div>
+                                {% elif loop.index == 4 %}
+                                    <div class="legend-color" style="background-color: #93c5fd"></div>
+                                {% else %}
+                                    <div class="legend-color" style="background-color: #dbeafe"></div>
+                                {% endif %}
+                                <span>{{ dept_name or 'Chưa phân công' }}: {{ user_count }} người</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Branch Statistics -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-map-marker-alt"></i> Thống kê theo chi nhánh</h3>
+                        <div class="chart-actions">
+                            <button class="btn btn-sm btn-outline" onclick="refreshBranchChart()">
+                                <i class="fas fa-sync-alt"></i> Làm mới
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="branchChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="chart-footer">
+                        <div class="chart-legend">
+                            {% for branch_name, user_count in branch_stats %}
+                            <div class="legend-item">
+                                {% if loop.index == 1 %}
+                                    <div class="legend-color" style="background-color: #059669"></div>
+                                {% elif loop.index == 2 %}
+                                    <div class="legend-color" style="background-color: #10b981"></div>
+                                {% elif loop.index == 3 %}
+                                    <div class="legend-color" style="background-color: #34d399"></div>
+                                {% elif loop.index == 4 %}
+                                    <div class="legend-color" style="background-color: #6ee7b7"></div>
+                                {% else %}
+                                    <div class="legend-color" style="background-color: #a7f3d0"></div>
+                                {% endif %}
+                                <span>{{ branch_name or 'Chưa phân công' }}: {{ user_count }} người</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Upload Trends -->
+            <div class="chart-row">
+                <div class="chart-card full-width">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-area"></i> Xu hướng tải lên tài liệu (7 ngày qua)</h3>
+                        <div class="chart-actions">
+                            <button class="btn btn-sm btn-outline" onclick="manualRefreshUploadTrendChart()" title="Làm mới biểu đồ">
+                                <i class="fas fa-sync-alt"></i> Làm mới
+                            </button>
+                            <select id="trendPeriod" class="form-select" onchange="updateTrendChart()">
+                                <option value="7">7 ngày qua</option>
+                                <option value="30">30 ngày qua</option>
+                                <option value="90">3 tháng qua</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="uploadTrendChart" width="800" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden data for charts -->
+<script type="application/json" id="chartData">
+{
+    "departments": {{ dept_stats | tojson | safe }},
+    "branches": {{ branch_stats | tojson | safe }},
+    "uploads": {{ upload_trend | tojson | safe }}
+}
+</script>
+
+<script type="application/json" id="debugData">
+{
+    "upload_trend": {{ upload_trend | tojson | safe }},
+    "total_articles": {{ total_articles }}
+}
+</script>
+
+{% endblock %}

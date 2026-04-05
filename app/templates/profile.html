@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý thông tin cá nhân{% endblock %}
+
+{% block styles %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}
+{% endblock %}
+
+{% block content %}
+<!-- Fixed Save Button -->
+<button type="button" class="fixed-save-btn" id="saveChangesSection" style="display: none;" onclick="window.saveAllChanges()">
+    <i class="fas fa-save"></i>
+    <span>Lưu và thay đổi</span>
+    <span class="change-count" id="changesCount">1</span>
+</button>
+
+<div class="profile-page">
+<div class="profile-container">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-avatar-wrapper">
+            <div class="profile-avatar" id="profileAvatar">
+                {% if user.avatarUrl %}
+                    <img src="{{ user.avatarUrl }}" alt="Avatar" class="avatar-image">
+                {% else %}
+                    {{ user.name[0] if user.name else user.userName[0] }}
+                {% endif %}
+            </div>
+            <div class="avatar-action-buttons">
+                <button class="change-avatar-btn" onclick="document.getElementById('avatarInput').click()" title="Thay đổi avatar">
+                    <i class="fas fa-camera"></i>
+                </button>
+                {% if user.avatarUrl %}
+                <button class="delete-avatar-btn" 
+                        onclick="deleteAvatar()" 
+                        data-delete-url="{{ url_for('auth.delete_avatar') }}"
+                        data-user-char="{{ user.name[0] if user.name else user.userName[0] }}"
+                        title="Xóa avatar">
+                    <i class="fas fa-trash"></i>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        <input type="file" id="avatarInput" accept="image/*" style="display: none;" onchange="handleAvatarUpload(this)">
+        <h1 class="profile-title">{{ user.name or user.userName }}</h1>
+        <p class="profile-subtitle">
+            {% if user.role %}
+                <span class="status-badge {{ 'status-admin' if user.role.name == 'admin' else 'status-user' }}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    {{ user.role.name }}
+                </span>
+            {% endif %}
+            {% if user.department %}
+                • {{ user.department.name }}
+            {% endif %}
+            {% if user.branch %}
+                • {{ user.branch.name }}
+            {% endif %}
+        </p>
+    </div>
+
+                    <!-- Thông tin cơ bản -->
+                    <div class="info-section">
+                        <div class="section-header">
+                            <h5>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                Thông tin cơ bản
+                            </h5>
+                        </div>
+                        <div class="section-content">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="info-item" data-field="name" tabindex="0" role="button" aria-label="Chỉnh sửa họ và tên">
+                                        <label>Họ và tên</label>
+                                        <div class="info-value" id="name-display">{{ user.name or 'Chưa cập nhật' }}</div>
+                                        <svg class="edit-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </div>
+                                    
+                                    <div class="info-item" data-field="gender" tabindex="0" role="button" aria-label="Chỉnh sửa giới tính">
+                                        <label>Giới tính</label>
+                                        <div class="info-value" id="gender-display">
+                                            {% if user.gender %}
+                                                {% if user.gender == 'Male' %}Nam
+                                                {% elif user.gender == 'Female' %}Nữ
+                                                {% else %}{{ user.gender }}{% endif %}
+                                            {% else %}Chưa cập nhật{% endif %}
+                                        </div>
+                                        <svg class="edit-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </div>
+                                    
+                                    <div class="info-item" data-field="DOB" tabindex="0" role="button" aria-label="Chỉnh sửa ngày sinh">
+                                        <label>Ngày sinh</label>
+                                        <div class="info-value" id="DOB-display">{{ user.DOB.strftime('%d/%m/%Y') if user.DOB else 'Chưa cập nhật' }}</div>
+                                        <svg class="edit-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="info-item readonly">
+                                        <label>Vai trò</label>
+                                        <div class="info-value">{{ user.role.name if user.role else 'Chưa xác định' }}</div>
+                                        <svg class="readonly-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </div>
+                                    
+                                    <div class="info-item readonly">
+                                        <label>Phòng ban</label>
+                                        <div class="info-value">{{ user.department.name if user.department else 'Chưa xác định' }}</div>
+                                        <svg class="readonly-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </div>
+                                    
+                                    <div class="info-item readonly">
+                                        <label>Chi nhánh</label>
+                                        <div class="info-value">{{ user.branch.name if user.branch else 'Chưa xác định' }}</div>
+                                        <svg class="readonly-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thông tin liên hệ -->
+                    <div class="info-section">
+                        <div class="section-header">
+                            <h5>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                Thông tin liên hệ
+                            </h5>
+                        </div>
+                        <div class="section-content">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="info-item" data-field="email" tabindex="0" role="button" aria-label="Chỉnh sửa email">
+                                        <label>Email</label>
+                                        <div class="info-value" id="email-display">{{ user.email or 'Chưa cập nhật' }}</div>
+                                        <svg class="edit-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="info-item" data-field="phoneNumber" tabindex="0" role="button" aria-label="Chỉnh sửa số điện thoại">
+                                        <label>Số điện thoại</label>
+                                        <div class="info-value" id="phoneNumber-display">{{ user.phoneNumber or 'Chưa cập nhật' }}</div>
+                                        <svg class="edit-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thông tin bảo mật -->
+                    <div class="info-section">
+                        <div class="section-header">
+                            <h5>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                Thông tin bảo mật
+                            </h5>
+                        </div>
+                        <div class="section-content">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="info-item readonly">
+                                        <label>Tên đăng nhập</label>
+                                        <div class="info-value">{{ user.userName }}</div>
+                                        <svg class="readonly-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="info-item" data-field="password" tabindex="0" role="button" aria-label="Đổi mật khẩu">
+                                        <label>Mật khẩu</label>
+                                        <div class="info-value">••••••••••</div>
+                                        <svg class="edit-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+</div>
+</div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal chỉnh sửa thông tin -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalTitle">Chỉnh sửa thông tin</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editForm" onsubmit="return false;">
+                <div class="modal-body" id="editModalBody">
+                    <!-- Nội dung form sẽ được thêm bằng JavaScript -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" onclick="window.applyFieldChange()">Áp dụng thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal đổi mật khẩu -->
+<div class="modal fade" id="passwordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Đổi mật khẩu</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('auth.change_password') }}" id="passwordForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label">Mật khẩu hiện tại <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="currentPassword" name="currentPassword" required>
+                            <button type="button" class="btn btn-outline-secondary" data-toggle-password="currentPassword">
+                                <i class="fas fa-eye" id="currentPassword-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">Mật khẩu mới <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="newPassword" name="newPassword">
+                            <button type="button" class="btn btn-outline-secondary" data-toggle-password="newPassword">
+                                <i class="fas fa-eye" id="newPassword-icon"></i>
+                            </button>
+                        </div>
+                        <small class="text-muted">
+                            Mật khẩu phải có ít nhất 6 ký tự, chứa ít nhất một chữ hoa, một chữ thường và một số
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Xác nhận mật khẩu mới <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="confirmPassword" name="confirmPassword">
+                            <button type="button" class="btn btn-outline-secondary" data-toggle-password="confirmPassword">
+                                <i class="fas fa-eye" id="confirmPassword-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-warning">Đổi mật khẩu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Avatar Crop Modal -->
+<div class="modal fade" id="avatarCropModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-crop-alt"></i> Chỉnh sửa avatar
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="cancelCrop()"></button>
+            </div>
+            <div class="modal-body">
+                <div class="crop-container">
+                    <img id="cropImage" src="" alt="Avatar" style="max-width: 100%;">
+                </div>
+                <div class="crop-controls">
+                    <div class="control-group">
+                        <label>
+                            <i class="fas fa-search-plus"></i> Phóng to/Thu nhỏ
+                        </label>
+                        <div class="zoom-controls">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="zoomImage(-0.05)">
+                                <i class="fas fa-search-minus"></i>
+                            </button>
+                            <input type="range" id="zoomSlider" min="0" max="2" step="0.01" value="0" class="zoom-slider">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="zoomImage(0.05)">
+                                <i class="fas fa-search-plus"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="rotateImage(90)">
+                                <i class="fas fa-redo"></i> Xoay
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="cancelCrop()">
+                    <i class="fas fa-times"></i> Hủy
+                </button>
+                <button type="button" 
+                        class="btn btn-primary" 
+                        onclick="applyCrop()"
+                        data-upload-url="{{ url_for('auth.update_avatar') }}">
+                    <i class="fas fa-check"></i> Áp dụng và tải lên
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Unsaved Changes Warning Modal -->
+<div class="unsaved-warning-overlay" id="unsavedWarningModal">
+    <div class="unsaved-warning-modal">
+        <div class="unsaved-warning-header">
+            <div class="unsaved-warning-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h4 class="unsaved-warning-title">Thông tin chưa được lưu</h4>
+        </div>
+        <div class="unsaved-warning-body">
+            <div class="unsaved-warning-message">
+                <p>Bạn có <strong>thông tin thay đổi chưa được lưu</strong>. Nếu rời khỏi trang này, các thay đổi sẽ bị mất.</p>
+            </div>
+            
+            <div class="unsaved-changes-list" id="unsavedChangesList">
+                <h6>
+                    <i class="fas fa-edit"></i>
+                    Các thay đổi chưa lưu:
+                </h6>
+                <ul id="unsavedChangesItems">
+                    <!-- Dynamic content will be inserted here -->
+                </ul>
+            </div>
+            
+            <div class="unsaved-warning-actions">
+                <button type="button" class="unsaved-warning-btn unsaved-warning-btn-cancel" id="stayOnPageBtn">
+                    <i class="fas fa-times"></i>
+                    Ở lại
+                </button>
+                <button type="button" class="unsaved-warning-btn unsaved-warning-btn-save" id="saveAndLeaveBtn">
+                    <i class="fas fa-save"></i>
+                    Lưu & Rời đi
+                </button>
+                <button type="button" class="unsaved-warning-btn unsaved-warning-btn-leave" id="leaveWithoutSaveBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Rời đi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

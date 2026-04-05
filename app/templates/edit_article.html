@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Chỉnh sửa bài viết{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/edit_article.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="edit-article-page">
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3>✏️ Chỉnh sửa bài viết</h3>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="badge badge-{{ 'success' if article.status.name == 'public' else 'secondary' }}">
+                            Status: {{ article.status.name.title() }}
+                        </span>
+                        <div>
+                            <a href="{{ url_for('documents.view_article', article_id=article.id) }}" class="btn btn-secondary">
+                                🔙 Quay lại
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" id="editArticleForm">
+                        <!-- Thông tin cơ bản -->
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    <label for="title">Tiêu đề <span class="text-danger">*</span></label>
+                     <input type="text" class="form-control" id="title" name="title" 
+                         value="{{ article.title }}" required>
+                     <small id="titleCounter" class="form-text text-muted">Số ký tự: 0 / 150</small>
+                                </div>
+                                
+                            <div class="form-group">
+                                <label for="description">Mô tả</label>
+                                <textarea class="form-control" id="description" name="description" 
+                                          rows="3">{{ article.describeArticle }}</textarea>
+                                <small id="descriptionCounter" class="form-text text-muted">Số ký tự: 0 / 500</small>
+                            </div>
+                            
+                            <!-- Thêm file mới với hệ thống queue -->
+                            <div class="form-group">
+                                <label for="new_files">📎 Thêm file mới</label>
+                                <div class="file-upload-container">
+                                    <input type="file" id="new_files" name="new_files" multiple accept=".txt,.pdf,.png,.jpg,.jpeg,.gif,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.7z,.tar,.gz,.bz2,.mp4,.avi,.mov,.wmv,.flv,.webm,.mkv,.3gp" style="display: none;" onchange="handleEditFileSelection(event)">
+                                    <button type="button" class="btn btn-primary" id="selectFilesBtn" onclick="selectEditFiles()">
+                                        <i class="fas fa-plus"></i> 📂 Chọn file
+                                    </button>
+                                    <div class="file-upload-info">
+                                        <small><strong>📋 Các loại file được hỗ trợ:</strong></small>
+                                        <div class="file-types">
+                                            <span class="file-type-group">
+                                                <strong>📄 Văn bản:</strong> TXT, PDF, DOC, DOCX
+                                            </span>
+                                            <span class="file-type-group">
+                                                <strong>📊 Bảng tính:</strong> XLS, XLSX
+                                            </span>
+                                            <span class="file-type-group">
+                                                <strong>📑 Trình chiếu:</strong> PPT, PPTX
+                                            </span>
+                                            <span class="file-type-group">
+                                                <strong>🖼️ Hình ảnh:</strong> PNG, JPG, JPEG, GIF
+                                            </span>
+                                            <span class="file-type-group">
+                                                <strong>🗜️ File nén:</strong> ZIP, RAR, 7Z, TAR, GZ, BZ2
+                                            </span>
+                                            <span class="file-type-group">
+                                                <strong>🎬 Video:</strong> MP4, AVI, MOV, WMV, FLV, WEBM, MKV, 3GP
+                                            </span>
+                                        </div>
+                                        <small><strong>📏 Kích thước tối đa:</strong> 100MB mỗi file</small>
+                                    </div>
+                                </div>
+                                
+                                <!-- File Queue Display -->
+                                <div id="fileQueue" class="file-queue" style="display: none;">
+                                    <h6><i class="fas fa-list"></i> 📋 File đang chờ upload:</h6>
+                                    <div id="fileList" class="file-list"></div>
+                                    <div class="file-queue-actions">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectEditFiles()">
+                                            <i class="fas fa-plus"></i> ➕ Thêm file
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="clearAllEditFiles()">
+                                            <i class="fas fa-trash"></i> 🗑️ Xóa tất cả
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>                            
+                        <div class="col-md-4">
+                            <div class="info-panel">
+                                <h5>📋 Thông tin bài viết</h5>
+                                <p><strong>Tác giả:</strong> {{ article.author.name or article.author.userName }}</p>
+                                <p><strong>Ngày đăng:</strong> {{ article.DateOfPosting|vn_datetime }}</p>
+                                <p><strong>Số file:</strong> {{ article.documents|length }}</p>
+                                <p><strong>Status:</strong> 
+                                    <span class="badge badge-{{ 'success' if article.status.name == 'public' else 'secondary' }}">
+                                        {{ article.status.name.title() }}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Danh sách files -->
+                    {% if article.documents %}
+                    <div class="files-section mt-4">
+                        <h5>📎 Files đính kèm ({{ article.documents|length }} file)</h5>
+                        <div class="files-table-container" id="filesTableContainer">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Tên file</th>
+                                            <th>Loại</th>
+                                            <th>Kích thước</th>
+                                            <th>Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="filesTableBody">
+                                        {% for document in article.documents %}
+                                        <tr class="document-row" data-index="{{ loop.index0 }}">
+                                            <td>{{ document.name }}</td>
+                                            <td><span class="badge badge-info">{{ document.type.upper() }}</span></td>
+                                            <td>{{ "%.2f KB"|format(document.size / 1024) if document.size else 'N/A' }}</td>
+                                            <td>
+                                                <a href="{{ url_for('documents.download_document', document_id=document.id) }}" 
+                                                   class="btn btn-sm btn-outline-primary">📥 Tải về</a>
+                                                {% if document.can_preview() %}
+                                                <a href="{{ url_for('documents.preview_document', document_id=document.id) }}" 
+                                                   class="btn btn-sm btn-outline-info">👁️ Xem</a>
+                                                {% endif %}
+                                                <button type="button" class="btn btn-sm btn-outline-danger ml-1 delete-file-btn" 
+                                                        data-document-id="{{ document.id }}" 
+                                                        data-document-name="{{ document.name }}"
+                                                        title="Xóa file">
+                                                    🗑️ Xóa
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        {% if article.documents|length > 5 %}
+                        <div class="text-center mt-3">
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="toggleFilesBtn" onclick="toggleAllFiles()">
+                                <i class="fas fa-chevron-down"></i> Xem thêm ({{ article.documents|length - 5 }} file)
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Phần phân quyền -->
+                    <div class="permissions-section mt-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>🔐 Phân quyền truy cập</h5>
+                                <small class="text-muted">
+                                    {% if article.status.name == 'private' %}
+                                        🔒 Bài viết đang ở chế độ riêng tư. Phân quyền để chuyển thành công khai.
+                                    {% else %}
+                                        🌐 Bài viết đang ở chế độ công khai.
+                                    {% endif %}
+                                </small>
+                            </div>
+                            
+                            <div class="card-body">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="update_permissions" 
+                                           name="update_permissions" value="true" onchange="togglePermissionsForm()">
+                                    <label class="form-check-label" for="update_permissions">
+                                        ✅ Cập nhật phân quyền truy cập
+                                    </label>
+                                </div>
+                                
+                                <div id="permissions-form" style="display: none;">
+                                    <div class="permissions-note mt-3">
+                                        <div class="alert alert-info" role="alert">
+                                            <h6><i class="fas fa-info-circle"></i> 📋 Hướng dẫn phân quyền:</h6>
+                                            <ul class="mb-0">
+                                                <li>✅ Chọn <strong>người dùng cụ thể</strong>, <strong>phòng ban</strong>, <strong>chi nhánh</strong> hoặc <strong>vai trò</strong> được phép truy cập</li>
+                                                <li>👀 Tất cả quyền được cấp đều là <span class="badge badge-success">Xem (View)</span></li>
+                                                <li>🔧 Chỉ <span class="badge badge-warning">Admin</span> mới có quyền chỉnh sửa</li>
+                                                <li>🌐 Sau khi phân quyền, bài viết sẽ chuyển thành <span class="badge badge-success">Công khai</span></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Include permissions form từ upload template -->
+                                    {% include 'partials/permissions_form.html' %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions mt-4">
+                        <button type="button" id="submitEditBtn" class="btn btn-primary" onclick="submitEditForm()">
+                            💾 Cập nhật bài viết
+                        </button>
+                        <a href="{{ url_for('documents.view_article', article_id=article.id) }}" class="btn btn-secondary">
+                            ❌ Hủy bỏ
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/edit_article.js') }}"></script>
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}
